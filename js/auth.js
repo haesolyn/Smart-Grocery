@@ -134,7 +134,7 @@ const AuthUI = {
 
     if (this.isRegisterMode) {
       if (titleEl) titleEl.textContent = 'Buat Akun Smart Grocery';
-      if (subtitleEl) subtitleEl.textContent = 'Daftarkan email agar troli & anggaran tersimpan aman di Cloud.';
+      if (subtitleEl) subtitleEl.textContent = 'Daftar akun agar data belanja aman di Cloud.';
       if (submitTextEl) submitTextEl.textContent = 'Daftar Akun Baru';
       if (submitIconEl) submitIconEl.setAttribute('data-lucide', 'user-plus');
       if (modeDescEl) modeDescEl.textContent = 'Sudah punya akun?';
@@ -142,7 +142,7 @@ const AuthUI = {
       if (passwordInput) passwordInput.setAttribute('autocomplete', 'new-password');
     } else {
       if (titleEl) titleEl.textContent = 'Masuk ke Smart Grocery';
-      if (subtitleEl) subtitleEl.textContent = 'Sinkronkan troli belanja & batas anggaran antar perangkat.';
+      if (subtitleEl) subtitleEl.textContent = 'Simpan & sinkronkan troli belanja di Cloud.';
       if (submitTextEl) submitTextEl.textContent = 'Masuk dengan Email';
       if (submitIconEl) submitIconEl.setAttribute('data-lucide', 'log-in');
       if (modeDescEl) modeDescEl.textContent = 'Belum punya akun?';

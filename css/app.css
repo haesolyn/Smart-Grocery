@@ -4929,9 +4929,10 @@ body {
 }
 
 .auth-screen-subtitle {
-  font-size: 12px;
+  font-size: clamp(10.5px, 2.9vw, 12px);
   color: var(--text-muted);
-  line-height: 1.45;
+  line-height: 1.4;
+  white-space: nowrap;
 }
 
 .auth-guest-divider {
