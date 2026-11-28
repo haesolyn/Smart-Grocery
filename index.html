@@ -53,7 +53,7 @@
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <!-- Main Stylesheet -->
-  <link rel="stylesheet" href="css/app.css?v=10.3">
+  <link rel="stylesheet" href="css/app.css?v=10.6">
 </head>
 <body>
 
@@ -385,14 +385,19 @@
                 <span>Lokasi Toko</span>
               </label>
               <div class="session-input-wrap">
-                <select id="select-store-location" class="session-select">
-                  <option value="Lotte Mart Grocery - Puri Indah" selected>Lotte Mart Grocery - Puri Indah</option>
-                  <option value="Superindo Kaliurang">Superindo Kaliurang</option>
-                  <option value="Hypermart Puri Indah">Hypermart Puri Indah</option>
-                  <option value="Indomaret Point">Indomaret Point</option>
-                  <option value="Alfamidi Super">Alfamidi Super</option>
-                  <option value="__ADD_NEW__">+ Tambah Lokasi Baru...</option>
-                </select>
+                <div class="session-select-row" id="session-select-row">
+                  <select id="select-store-location" class="session-select">
+                    <option value="Lotte Mart Grocery - Puri Indah" selected>Lotte Mart Grocery - Puri Indah</option>
+                    <option value="Superindo Kaliurang">Superindo Kaliurang</option>
+                    <option value="Hypermart Puri Indah">Hypermart Puri Indah</option>
+                    <option value="Indomaret Point">Indomaret Point</option>
+                    <option value="Alfamidi Super">Alfamidi Super</option>
+                    <option value="__ADD_NEW__">+ Tambah Lokasi Baru...</option>
+                  </select>
+                  <button type="button" id="btn-delete-custom-store" class="session-custom-btn delete" title="Hapus lokasi ini" aria-label="Hapus lokasi toko" style="display: none;">
+                    <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>
+                  </button>
+                </div>
                 <div class="session-custom-store" id="session-custom-store" style="display: none;">
                   <input type="text" id="input-custom-store" class="session-custom-input" placeholder="Ketik nama toko baru..." maxlength="60" autocomplete="off">
                   <button type="button" id="btn-save-custom-store" class="session-custom-btn save" title="Simpan lokasi" aria-label="Simpan lokasi baru">
@@ -1281,6 +1286,6 @@
   <script src="js/history.js?v=10.1"></script>
   <script src="js/pwa.js?v=10.1"></script>
   <script src="js/auth.js?v=10.2"></script>
-  <script src="js/app.js?v=10.5"></script>
+  <script src="js/app.js?v=10.6"></script>
 </body>
 </html>

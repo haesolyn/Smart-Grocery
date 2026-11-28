@@ -1844,13 +1844,22 @@ const App = {
   // Sesi Toko & Tanggal Aktif (SRS F-01 & F-06A)
   initSessionStoreAndDate() {
     const storeSelect = document.getElementById('select-store-location');
+    const selectRow = document.getElementById('session-select-row');
+    const btnDeleteCustom = document.getElementById('btn-delete-custom-store');
     const customWrap = document.getElementById('session-custom-store');
     const customInput = document.getElementById('input-custom-store');
     const btnSaveCustom = document.getElementById('btn-save-custom-store');
     const btnCancelCustom = document.getElementById('btn-cancel-custom-store');
     const dateInput = document.getElementById('input-session-date');
 
-    const defaultStore = 'Lotte Mart Grocery - Puri Indah';
+    const DEFAULT_STORES = [
+      'Lotte Mart Grocery - Puri Indah',
+      'Superindo Kaliurang',
+      'Hypermart Puri Indah',
+      'Indomaret Point',
+      'Alfamidi Super'
+    ];
+    const defaultStore = DEFAULT_STORES[0];
     const savedStore = localStorage.getItem('sg_active_store') || defaultStore;
 
     // Default tanggal belanja saat ini (format YYYY-MM-DD)
@@ -1858,6 +1867,18 @@ const App = {
     const savedDate = localStorage.getItem('sg_active_date') || todayStr;
 
     if (storeSelect) {
+      const isCustomStore = (name) => {
+        if (!name || name === '__ADD_NEW__') return false;
+        return !DEFAULT_STORES.some(d => d.toLowerCase() === String(name).trim().toLowerCase());
+      };
+
+      const updateDeleteBtnVisibility = () => {
+        if (!btnDeleteCustom) return;
+        const show = isCustomStore(storeSelect.value);
+        btnDeleteCustom.style.display = show ? 'inline-flex' : 'none';
+        if (show) this.initLucideIcons();
+      };
+
       let customStores = [];
       try {
         customStores = JSON.parse(localStorage.getItem('sg_custom_stores') || '[]');
@@ -1869,10 +1890,13 @@ const App = {
       }
       const activeVal = this.ensureStoreOption(storeSelect, savedStore) || defaultStore;
       storeSelect.value = activeVal;
+      updateDeleteBtnVisibility();
 
       const showSelectMode = () => {
         if (customWrap) customWrap.style.display = 'none';
-        storeSelect.style.display = '';
+        if (selectRow) selectRow.style.display = 'flex';
+        else storeSelect.style.display = '';
+        updateDeleteBtnVisibility();
       };
 
       const saveCustomStore = () => {
@@ -1892,7 +1916,7 @@ const App = {
         } catch (e) {
           list = [];
         }
-        if (!list.some(item => String(item).toLowerCase() === canonical.toLowerCase())) {
+        if (isCustomStore(canonical) && !list.some(item => String(item).toLowerCase() === canonical.toLowerCase())) {
           list.push(canonical);
           localStorage.setItem('sg_custom_stores', JSON.stringify(list));
         }
@@ -1907,6 +1931,44 @@ const App = {
         }
       };
 
+      const deleteCurrentCustomStore = () => {
+        const target = storeSelect.value;
+        if (!isCustomStore(target)) return;
+
+        this.openConfirmModal({
+          title: 'Hapus Lokasi Toko?',
+          message: `Lokasi "${target}" akan dihapus dari daftar pilihan toko.`,
+          confirmText: 'Ya, Hapus',
+          icon: 'trash-2',
+          onConfirm: () => {
+            let list = [];
+            try {
+              list = JSON.parse(localStorage.getItem('sg_custom_stores') || '[]');
+              if (!Array.isArray(list)) list = [];
+            } catch (e) {
+              list = [];
+            }
+            list = list.filter(item => String(item).toLowerCase() !== target.toLowerCase());
+            localStorage.setItem('sg_custom_stores', JSON.stringify(list));
+
+            const optToRemove = Array.from(storeSelect.options).find(
+              opt => opt.value !== '__ADD_NEW__' && opt.value.toLowerCase() === target.toLowerCase()
+            );
+            if (optToRemove) optToRemove.remove();
+
+            storeSelect.value = defaultStore;
+            localStorage.setItem('sg_active_store', defaultStore);
+            updateDeleteBtnVisibility();
+
+            if (window.SoundEngine) SoundEngine.playTick();
+            this.showToast(`Lokasi dihapus: <strong>${target}</strong>`);
+            if (window.FirebaseSync && typeof FirebaseSync.pushToCloud === 'function') {
+              FirebaseSync.pushToCloud();
+            }
+          }
+        });
+      };
+
       const cancelCustomStore = () => {
         storeSelect.value = localStorage.getItem('sg_active_store') || defaultStore;
         showSelectMode();
@@ -1915,7 +1977,8 @@ const App = {
       storeSelect.addEventListener('change', (e) => {
         const val = e.target.value;
         if (val === '__ADD_NEW__') {
-          storeSelect.style.display = 'none';
+          if (selectRow) selectRow.style.display = 'none';
+          else storeSelect.style.display = 'none';
           if (customWrap) customWrap.style.display = 'flex';
           if (customInput) {
             customInput.value = '';
@@ -1925,12 +1988,14 @@ const App = {
           return;
         }
         localStorage.setItem('sg_active_store', val);
+        updateDeleteBtnVisibility();
         this.showToast(`Lokasi toko: <strong>${val}</strong>`);
         if (window.FirebaseSync && typeof FirebaseSync.pushToCloud === 'function') {
           FirebaseSync.pushToCloud();
         }
       });
 
+      if (btnDeleteCustom) btnDeleteCustom.addEventListener('click', deleteCurrentCustomStore);
       if (btnSaveCustom) btnSaveCustom.addEventListener('click', saveCustomStore);
       if (btnCancelCustom) btnCancelCustom.addEventListener('click', cancelCustomStore);
       if (customInput) {

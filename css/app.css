@@ -1099,6 +1099,18 @@ body {
   border-color: var(--accent-primary);
 }
 
+.session-select-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+}
+
+.session-select-row .session-select {
+  flex: 1;
+  min-width: 0;
+}
+
 .session-custom-store {
   display: flex;
   align-items: center;
@@ -1143,6 +1155,16 @@ body {
 .session-custom-btn.cancel {
   background: var(--bg-surface-elevated);
   color: var(--text-muted);
+}
+
+.session-custom-btn.delete {
+  background: var(--color-danger-bg);
+  border-color: var(--color-danger-border);
+  color: var(--color-danger-light);
+}
+
+.session-custom-btn.delete:hover {
+  background: rgba(239, 68, 68, 0.25);
 }
 
 .session-custom-btn:active {
