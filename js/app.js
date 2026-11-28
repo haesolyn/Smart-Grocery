@@ -1557,7 +1557,7 @@ const App = {
           <img src="icons/app-logo.png?v=10.0" alt="Smart Grocery Logo" class="empty-cart-logo">
           <div class="empty-cart-title">Belum Ada Riwayat Belanja</div>
           <div class="empty-cart-subtitle">
-            Selesaikan transaksi belanja di supermarket untuk menyimpan riwayat dan data pembanding harga acuan.
+            Selesaikan belanja di toko untuk menyimpan riwayat dan acuan harga.
           </div>
           <button type="button" class="empty-cart-btn" onclick="App.switchTab('view-belanja')">
             <i data-lucide="shopping-cart"></i>
