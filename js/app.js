@@ -39,6 +39,10 @@ const App = {
     SoundEngine.init();
     PWAHandler.init();
 
+    if (window.AuthUI && typeof AuthUI.init === 'function') {
+      AuthUI.init();
+    }
+
     if (window.FirebaseSync && typeof FirebaseSync.init === 'function') {
       FirebaseSync.init();
     }
@@ -53,7 +57,7 @@ const App = {
     this.setupInputCalculators();
     this.initSessionStoreAndDate();
 
-    // Pastikan Landing Gate diperiksa saat inisialisasi awal
+    // Sinkronkan tampilan awal antara Boot Splash / Auth Screen / Main App
     this.checkLandingGate();
 
     // Render initial views
@@ -418,57 +422,18 @@ const App = {
     this.initLucideIcons();
   },
 
-  // Periksa Status Tampilan Landing Gate (Wajib Ajakan Masuk / Buat Akun Terlebih Dahulu)
+  // Delegasikan status tampilan Gate (Splash / Halaman Login Terpisah / Main App) ke AuthUI
   checkLandingGate() {
-    const gate = document.getElementById('landing-login-gate');
-    const activeShoppingArea = document.getElementById('active-shopping-area');
-    const fabBtn = document.getElementById('fab-add-grocery');
-    const safetyCapWidget = document.getElementById('safety-cap-widget');
-    const overbudgetBanner = document.getElementById('overbudget-alert-banner');
-    const homeGuest = document.getElementById('home-auth-guest');
-    const homeUser = document.getElementById('home-auth-user');
-
-    const currentUser = window.FirebaseSync && window.FirebaseSync.auth && window.FirebaseSync.auth.currentUser;
-    const isGuestUnlocked = sessionStorage.getItem('sg_guest_unlocked') === 'true';
-
-    if (currentUser) {
-      // 1. Sudah login resmi: Langsung buka area belanja penuh, widget total belanja, dan profil akun
-      if (gate) gate.style.display = 'none';
-      if (activeShoppingArea) activeShoppingArea.style.display = 'block';
-      if (fabBtn) fabBtn.style.display = 'flex';
-      if (safetyCapWidget) safetyCapWidget.style.display = 'block';
-      if (homeGuest) homeGuest.style.display = 'none';
-      if (homeUser) homeUser.style.display = 'flex';
-      this.renderSafetyCap();
-    } else if (isGuestUnlocked) {
-      // 2. Tamu telah memilih coba dulu (mode offline): Buka troli & widget total belanja dengan banner peringatan tamu
-      if (gate) gate.style.display = 'none';
-      if (activeShoppingArea) activeShoppingArea.style.display = 'block';
-      if (fabBtn) fabBtn.style.display = 'flex';
-      if (safetyCapWidget) safetyCapWidget.style.display = 'block';
-      if (homeGuest) homeGuest.style.display = 'flex';
-      if (homeUser) homeUser.style.display = 'none';
-      this.renderSafetyCap();
-    } else {
-      // 3. Tampilan Awal: Kunci troli, sembunyikan total belanja & safety cap sampai login atau pilih coba dulu!
-      if (gate) gate.style.display = 'block';
-      if (activeShoppingArea) activeShoppingArea.style.display = 'none';
-      if (fabBtn) fabBtn.style.display = 'none';
-      if (safetyCapWidget) safetyCapWidget.style.display = 'none';
-      if (overbudgetBanner) overbudgetBanner.style.display = 'none';
-      if (homeGuest) homeGuest.style.display = 'none';
-      if (homeUser) homeUser.style.display = 'none';
+    if (window.AuthUI && typeof AuthUI.updateGateView === 'function') {
+      AuthUI.updateGateView();
     }
-
-    this.initLucideIcons();
   },
 
   // Tamu memilih mencoba belanja dulu tanpa login
   continueAsGuest() {
-    sessionStorage.setItem('sg_guest_unlocked', 'true');
-    this.checkLandingGate();
-    if (window.SoundEngine) SoundEngine.playTick();
-    this.showToast('Mode Tamu Aktif: Data belanja tersimpan lokal di perangkat ini');
+    if (window.AuthUI && typeof AuthUI.continueAsGuest === 'function') {
+      AuthUI.continueAsGuest();
+    }
   },
 
   // Event Listeners Utama
@@ -716,477 +681,22 @@ const App = {
       });
     }
 
-    // 15. Authentication Handlers (Google Sign-In & Email + Password with 2-Step OTP Verification)
+    // 15. Header Account Button & Home Auth Banner Handlers (Login terkelola di AuthUI)
     const btnHeaderAuth = document.getElementById('btn-header-auth');
-    const btnGoogleLogin = document.getElementById('btn-google-login');
-    const btnLogout = document.getElementById('btn-logout');
-
     if (btnHeaderAuth) {
       btnHeaderAuth.addEventListener('click', () => {
         this.openCloudSyncModal();
       });
     }
 
-    if (btnGoogleLogin) {
-      btnGoogleLogin.addEventListener('click', async () => {
-        if (!window.FirebaseSync) return;
-        btnGoogleLogin.disabled = true;
-        const originalContent = btnGoogleLogin.innerHTML;
-        btnGoogleLogin.innerHTML = '<span class="spinner-inline" style="border-top-color: #4285F4;"></span><span>Menghubungkan ke Google...</span>';
-        try {
-          await FirebaseSync.loginWithGoogle();
-          SoundEngine.playSuccessChime();
-        } catch (err) {
-          console.error('Login error:', err);
-          if (err.code !== 'auth/popup-closed-by-user') {
-            this.showToast(`Gagal login Google: ${err.message}`, 'error');
-            SoundEngine.playAlertBeep();
-          }
-        } finally {
-          btnGoogleLogin.disabled = false;
-          btnGoogleLogin.innerHTML = originalContent;
-        }
-      });
-    }
-
-    // Email & Password Auth Elements
-    const inputEmail = document.getElementById('auth-email-input');
-    const inputPassword = document.getElementById('auth-password-input');
-    const btnTogglePwd = document.getElementById('btn-toggle-pwd');
-    const btnForgotPassword = document.getElementById('btn-forgot-password');
-    const btnEmailSubmit = document.getElementById('btn-email-submit');
-    const btnSwitchAuthMode = document.getElementById('btn-switch-auth-mode');
-    const authModeDesc = document.getElementById('auth-mode-desc');
-    const btnEmailSubmitText = document.getElementById('btn-email-submit-text');
-    const authErrorAlert = document.getElementById('auth-error-alert');
-    const authErrorText = document.getElementById('auth-error-text');
-    const authErrorActions = document.getElementById('auth-error-actions');
-    const btnAlertSwitchMode = document.getElementById('btn-alert-switch-mode');
-    const btnAlertResetPwd = document.getElementById('btn-alert-reset-pwd');
-
-    // Email Link Verification Elements
-    const authStepForm = document.getElementById('auth-step-form');
-    const authStepVerify = document.getElementById('auth-step-verify');
-    const authVerifyTargetEmail = document.getElementById('auth-verify-target-email');
-    const authVerifyStatusBox = document.getElementById('auth-verify-status-box');
-    const authVerifyStatusText = document.getElementById('auth-verify-status-text');
-    const btnCheckVerifyLink = document.getElementById('btn-check-verify-link');
-    const btnCheckVerifyText = document.getElementById('btn-check-verify-text');
-    const btnResendOtp = document.getElementById('btn-resend-otp');
-    const btnResendOtpText = document.getElementById('btn-resend-otp-text');
-    const btnCancelVerify = document.getElementById('btn-cancel-verify');
-
-    let isRegisterMode = false;
-    let emailResendTimer = null;
-    let emailResendCountdown = 60;
-    let autoVerifyInterval = null;
-
-    const stopAutoVerifyPolling = () => {
-      if (autoVerifyInterval) {
-        clearInterval(autoVerifyInterval);
-        autoVerifyInterval = null;
-      }
-    };
-
-    const startAutoVerifyPolling = () => {
-      stopAutoVerifyPolling();
-      autoVerifyInterval = setInterval(async () => {
-        if (!window.FirebaseSync) return;
-        try {
-          const isVerified = await FirebaseSync.checkEmailVerificationStatus();
-          if (isVerified) {
-            stopAutoVerifyPolling();
-            SoundEngine.playSuccessChime();
-            if (authStepForm && authStepVerify) {
-              authStepForm.style.display = 'block';
-              authStepVerify.style.display = 'none';
-            }
-            if (inputPassword) inputPassword.value = '';
-            this.closeCloudSyncModal();
-          }
-        } catch (e) {
-          console.warn('Polling verification check notice:', e);
-        }
-      }, 2500);
-    };
-
-    // Auto-check verifikasi saat pengguna kembali membuka tab aplikasi
-    window.addEventListener('focus', async () => {
-      if (authStepVerify && authStepVerify.style.display === 'block' && window.FirebaseSync) {
-        const isVerified = await FirebaseSync.checkEmailVerificationStatus();
-        if (isVerified) {
-          stopAutoVerifyPolling();
-          SoundEngine.playSuccessChime();
-          if (authStepForm && authStepVerify) {
-            authStepForm.style.display = 'block';
-            authStepVerify.style.display = 'none';
-          }
-          if (inputPassword) inputPassword.value = '';
-          this.closeCloudSyncModal();
-        }
-      }
-    });
-
-    document.addEventListener('visibilitychange', async () => {
-      if (document.visibilityState === 'visible' && authStepVerify && authStepVerify.style.display === 'block' && window.FirebaseSync) {
-        const isVerified = await FirebaseSync.checkEmailVerificationStatus();
-        if (isVerified) {
-          stopAutoVerifyPolling();
-          SoundEngine.playSuccessChime();
-          if (authStepForm && authStepVerify) {
-            authStepForm.style.display = 'block';
-            authStepVerify.style.display = 'none';
-          }
-          if (inputPassword) inputPassword.value = '';
-          this.closeCloudSyncModal();
-        }
-      }
-    });
-
-    const startEmailResendTimer = () => {
-      if (emailResendTimer) clearInterval(emailResendTimer);
-      emailResendCountdown = 60;
-      if (btnResendOtp && btnResendOtpText) {
-        btnResendOtp.disabled = true;
-        btnResendOtpText.textContent = `Kirim Ulang Email (${emailResendCountdown}s)`;
-        emailResendTimer = setInterval(() => {
-          emailResendCountdown--;
-          if (emailResendCountdown <= 0) {
-            clearInterval(emailResendTimer);
-            emailResendTimer = null;
-            btnResendOtp.disabled = false;
-            btnResendOtpText.textContent = 'Kirim Ulang Email';
-          } else {
-            btnResendOtpText.textContent = `Kirim Ulang Email (${emailResendCountdown}s)`;
-          }
-        }, 1000);
-      }
-    };
-
-    // Toggle Lihat Kata Sandi
-    if (btnTogglePwd && inputPassword) {
-      btnTogglePwd.addEventListener('click', () => {
-        const isPassword = inputPassword.type === 'password';
-        inputPassword.type = isPassword ? 'text' : 'password';
-        btnTogglePwd.innerHTML = isPassword
-          ? '<i data-lucide="eye-off" style="width: 15px; height: 15px;"></i>'
-          : '<i data-lucide="eye" style="width: 15px; height: 15px;"></i>';
-        if (typeof this.initLucideIcons === 'function') this.initLucideIcons();
-      });
-    }
-
-    // Switch antara Mode Masuk (Login) dan Daftar (Register)
-    if (btnSwitchAuthMode) {
-      btnSwitchAuthMode.addEventListener('click', () => {
-        isRegisterMode = !isRegisterMode;
-        if (authErrorAlert) {
-          authErrorAlert.style.display = 'none';
-          authErrorAlert.className = 'auth-alert-box';
-        }
-        if (authErrorActions) authErrorActions.style.display = 'none';
-
-        if (isRegisterMode) {
-          btnEmailSubmitText.textContent = 'Daftar Akun Baru';
-          authModeDesc.textContent = 'Sudah punya akun?';
-          btnSwitchAuthMode.textContent = 'Masuk di sini';
-        } else {
-          btnEmailSubmitText.textContent = 'Masuk dengan Email';
-          authModeDesc.textContent = 'Belum punya akun?';
-          btnSwitchAuthMode.textContent = 'Daftar Akun Baru';
-        }
-      });
-    }
-
-    // Handler Reset Kata Sandi via Email
-    const handlePasswordReset = async () => {
-      if (!window.FirebaseSync) return;
-      const email = (inputEmail ? inputEmail.value : '').trim();
-      if (!email || !email.includes('@') || !email.includes('.')) {
-        if (authErrorAlert && authErrorText) {
-          authErrorAlert.className = 'auth-alert-box';
-          authErrorText.textContent = 'Silakan ketikkan alamat email Anda pada kotak di atas terlebih dahulu.';
-          authErrorAlert.style.display = 'block';
-          if (authErrorActions) authErrorActions.style.display = 'none';
-        }
-        if (inputEmail) inputEmail.focus();
-        SoundEngine.playAlertBeep();
-        return;
-      }
-
-      try {
-        await FirebaseSync.sendPasswordReset(email);
-        SoundEngine.playSuccessChime();
-        if (authErrorAlert && authErrorText) {
-          authErrorAlert.className = 'auth-alert-box state-success';
-          authErrorText.textContent = `✉️ Tautan pengaturan kata sandi telah dikirim ke ${email}. Buka email Anda untuk mengatur sandi baru, lalu kembali ke sini untuk masuk.`;
-          authErrorAlert.style.display = 'block';
-          if (authErrorActions) authErrorActions.style.display = 'none';
-        }
-        this.showToast(`Tautan reset sandi dikirim ke ${email}`, 'success');
-      } catch (err) {
-        console.error('Password reset error:', err);
-        if (authErrorAlert && authErrorText) {
-          authErrorAlert.className = 'auth-alert-box';
-          authErrorText.textContent = `Gagal mengirim reset sandi: ${err.message}`;
-          authErrorAlert.style.display = 'block';
-        }
-        SoundEngine.playAlertBeep();
-      }
-    };
-
-    if (btnForgotPassword) {
-      btnForgotPassword.addEventListener('click', handlePasswordReset);
-    }
-    if (btnAlertResetPwd) {
-      btnAlertResetPwd.addEventListener('click', handlePasswordReset);
-    }
-    if (btnAlertSwitchMode) {
-      btnAlertSwitchMode.addEventListener('click', () => {
-        if (btnSwitchAuthMode) btnSwitchAuthMode.click();
-      });
-    }
-
-    // Submit Email & Password (Tahap 1: Verifikasi Kredensial & Kirim Kode)
-    const handleEmailSubmit = async () => {
-      if (!window.FirebaseSync) return;
-      const email = (inputEmail ? inputEmail.value : '').trim();
-      const password = (inputPassword ? inputPassword.value : '').trim();
-
-      if (authErrorAlert) {
-        authErrorAlert.style.display = 'none';
-        authErrorAlert.className = 'auth-alert-box';
-      }
-      if (authErrorActions) authErrorActions.style.display = 'none';
-
-      if (!email || !email.includes('@') || !email.includes('.')) {
-        if (authErrorAlert && authErrorText) {
-          authErrorText.textContent = 'Silakan masukkan alamat email yang valid.';
-          authErrorAlert.style.display = 'block';
-        }
-        if (inputEmail) inputEmail.focus();
-        SoundEngine.playAlertBeep();
-        return;
-      }
-
-      if (!password || password.length < 6) {
-        if (authErrorAlert && authErrorText) {
-          authErrorText.textContent = 'Kata sandi minimal 6 karakter.';
-          authErrorAlert.style.display = 'block';
-        }
-        if (inputPassword) inputPassword.focus();
-        SoundEngine.playAlertBeep();
-        return;
-      }
-
-      // Validasi & Request Login
-      btnEmailSubmit.disabled = true;
-      const originalSubmitText = btnEmailSubmitText.textContent;
-      btnEmailSubmitText.innerHTML = isRegisterMode ? 'Mendaftarkan akun...' : 'Memverifikasi kata sandi...';
-
-      try {
-        const result = await FirebaseSync.requestEmailLogin(email, password, isRegisterMode);
-        SoundEngine.playSuccessChime();
-
-        // Alihkan ke Langkah 2: Verifikasi Tautan Email ("walau udh bnr, pastiin kirim kode verifikasi ke email tsb")
-        if (authStepForm && authStepVerify) {
-          authStepForm.style.display = 'none';
-          authStepVerify.style.display = 'block';
-        }
-
-        if (authVerifyTargetEmail) {
-          authVerifyTargetEmail.textContent = email;
-        }
-
-        if (authVerifyStatusBox && authVerifyStatusText) {
-          authVerifyStatusBox.className = 'auth-alert-box state-info';
-          authVerifyStatusText.textContent = 'Menunggu Anda mengklik tautan di email...';
-        }
-
-        startEmailResendTimer();
-        startAutoVerifyPolling();
-        this.showToast(`✉️ Tautan verifikasi dikirim ke <strong>${email}</strong>`, 'info');
-
-      } catch (err) {
-        console.error('Email auth error:', err);
-        let errorMsg = err.message || 'Terjadi kesalahan saat masuk.';
-        let showActions = false;
-        let actionSwitchMode = false;
-        let actionResetPwd = false;
-
-        if (err.code === 'auth/email-already-in-use') {
-          // Terjadi saat mendaftar akun baru, tetapi email sudah terdaftar
-          errorMsg = 'Email ini sudah terdaftar. Silakan beralih ke menu Masuk di bawah atau klik Reset Sandi jika lupa kata sandi.';
-          showActions = true;
-          actionSwitchMode = true;
-          actionResetPwd = true;
-        } else if (err.code === 'auth/wrong-password') {
-          // Terjadi saat akun email memang sudah ada, tetapi kata sandinya salah
-          errorMsg = 'Kata sandi salah. Silakan periksa kembali atau gunakan opsi Reset Sandi.';
-          showActions = true;
-          actionResetPwd = true;
-        } else if (err.code === 'auth/google-account-exists') {
-          // Akun email belum dibuat, namun email ini terdaftar via Google
-          errorMsg = 'Akun email belum dibuat untuk alamat ini (email ini sebelumnya digunakan via akun Google). Silakan gunakan tombol Google di atas, atau klik "Daftar Akun Baru" untuk membuat akun email terpisah.';
-          showActions = true;
-          actionSwitchMode = true;
-        } else if (err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential') {
-          // Belum punya akun sama sekali! ("klo blm pny akun samsek walau blm prnh login di google maupun email")
-          errorMsg = 'Akun dengan email ini belum terdaftar. Silakan pilih "Daftar Akun Baru" di bawah.';
-          showActions = true;
-          actionSwitchMode = true;
-        } else if (err.code === 'auth/weak-password') {
-          errorMsg = 'Kata sandi terlalu pendek. Gunakan minimal 6 karakter.';
-        } else if (err.code === 'auth/too-many-requests') {
-          errorMsg = 'Terlalu banyak percobaan gagal. Silakan tunggu beberapa saat atau klik Reset Sandi.';
-          showActions = true;
-          actionResetPwd = true;
-        }
-
-        if (authErrorAlert && authErrorText) {
-          authErrorAlert.className = 'auth-alert-box';
-          authErrorText.textContent = errorMsg;
-          authErrorAlert.style.display = 'block';
-
-          if (authErrorActions) {
-            authErrorActions.style.display = showActions ? 'flex' : 'none';
-            if (btnAlertSwitchMode) {
-              btnAlertSwitchMode.style.display = actionSwitchMode ? 'inline-block' : 'none';
-              btnAlertSwitchMode.textContent = isRegisterMode ? 'Beralih ke Masuk' : 'Beralih ke Daftar';
-            }
-            if (btnAlertResetPwd) {
-              btnAlertResetPwd.style.display = actionResetPwd ? 'inline-block' : 'none';
-            }
-          }
-        }
-        SoundEngine.playAlertBeep();
-      } finally {
-        btnEmailSubmit.disabled = false;
-        btnEmailSubmitText.textContent = originalSubmitText;
-      }
-    };
-
-    if (btnEmailSubmit) {
-      btnEmailSubmit.addEventListener('click', handleEmailSubmit);
-    }
-
-    if (inputPassword) {
-      inputPassword.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          handleEmailSubmit();
-        }
-      });
-    }
-
-    // Cek Status Verifikasi Email Manual via Tombol ("Saya Sudah Klik Tautan di Email")
-    if (btnCheckVerifyLink) {
-      btnCheckVerifyLink.addEventListener('click', async () => {
-        if (!window.FirebaseSync) return;
-        btnCheckVerifyLink.disabled = true;
-        const originalText = btnCheckVerifyText ? btnCheckVerifyText.textContent : 'Memeriksa...';
-        if (btnCheckVerifyText) btnCheckVerifyText.textContent = 'Memeriksa status verifikasi...';
-
-        try {
-          const isVerified = await FirebaseSync.checkEmailVerificationStatus();
-          if (isVerified) {
-            stopAutoVerifyPolling();
-            SoundEngine.playSuccessChime();
-            if (authStepForm && authStepVerify) {
-              authStepForm.style.display = 'block';
-              authStepVerify.style.display = 'none';
-            }
-            if (inputPassword) inputPassword.value = '';
-            this.closeCloudSyncModal();
-          } else {
-            if (authVerifyStatusBox && authVerifyStatusText) {
-              authVerifyStatusBox.className = 'auth-alert-box';
-              authVerifyStatusText.textContent = 'Tautan belum diklik atau belum terdeteksi. Silakan buka email Anda, klik tautan verifikasi, lalu tekan tombol ini lagi.';
-            }
-            if (typeof SoundEngine.playWarningBuzz === 'function') {
-              SoundEngine.playWarningBuzz();
-            }
-            this.showToast('Belum terdeteksi. Silakan klik tautan verifikasi di email Anda terlebih dahulu.', 'warning');
-          }
-        } catch (err) {
-          console.error('Check verify link error:', err);
-          if (authVerifyStatusBox && authVerifyStatusText) {
-            authVerifyStatusBox.className = 'auth-alert-box';
-            authVerifyStatusText.textContent = 'Belum terdeteksi mengklik tautan. Pastikan Anda sudah membuka email dan mengklik tautan verifikasi.';
-          }
-          if (typeof SoundEngine.playWarningBuzz === 'function') {
-            SoundEngine.playWarningBuzz();
-          }
-        } finally {
-          btnCheckVerifyLink.disabled = false;
-          if (btnCheckVerifyText) btnCheckVerifyText.textContent = originalText;
-        }
-      });
-    }
-
-    // Kirim Ulang Tautan Verifikasi Email
-    if (btnResendOtp) {
-      btnResendOtp.addEventListener('click', async () => {
-        if (emailResendTimer) return;
-        if (!window.FirebaseSync) return;
-        try {
-          await FirebaseSync.resendEmailVerification();
-          startEmailResendTimer();
-          if (authVerifyStatusBox && authVerifyStatusText) {
-            authVerifyStatusBox.className = 'auth-alert-box state-info';
-            authVerifyStatusText.textContent = 'Tautan verifikasi baru telah dikirim ke email Anda.';
-          }
-          this.showToast('✉️ Tautan verifikasi baru telah dikirim!', 'info');
-          SoundEngine.playTick();
-        } catch (err) {
-          this.showToast(`Gagal kirim ulang: ${err.message}`, 'error');
-          SoundEngine.playAlertBeep();
-        }
-      });
-    }
-
-    // Batal Verifikasi / Ganti Email
-    if (btnCancelVerify) {
-      btnCancelVerify.addEventListener('click', async () => {
-        stopAutoVerifyPolling();
-        if (window.FirebaseSync) {
-          await FirebaseSync.cancelEmailVerification();
-        }
-        if (authStepForm && authStepVerify) {
-          authStepForm.style.display = 'block';
-          authStepVerify.style.display = 'none';
-        }
-        if (authErrorAlert) authErrorAlert.style.display = 'none';
-        SoundEngine.playTick();
-      });
-    }
-
-    const btnHomeGoogleLogin = document.getElementById('btn-home-google-login');
-    if (btnHomeGoogleLogin) {
-      btnHomeGoogleLogin.addEventListener('click', async () => {
-        if (!window.FirebaseSync) return;
-        btnHomeGoogleLogin.disabled = true;
-        const origText = btnHomeGoogleLogin.innerHTML;
-        btnHomeGoogleLogin.innerHTML = '<span>Login...</span>';
-        try {
-          await FirebaseSync.loginWithGoogle();
-          SoundEngine.playSuccessChime();
-        } catch (err) {
-          console.error('Login error:', err);
-          if (err.code !== 'auth/popup-closed-by-user') {
-            this.showToast(`Gagal login Google: ${err.message}`, 'error');
-            SoundEngine.playAlertBeep();
-          }
-        } finally {
-          btnHomeGoogleLogin.disabled = false;
-          btnHomeGoogleLogin.innerHTML = origText;
-        }
-      });
-    }
-
     const btnHomeGuestAuth = document.getElementById('btn-home-guest-auth');
     if (btnHomeGuestAuth) {
       btnHomeGuestAuth.addEventListener('click', () => {
-        this.openCloudSyncModal();
+        if (window.AuthUI && typeof AuthUI.goToLogin === 'function') {
+          AuthUI.goToLogin();
+        } else {
+          this.openCloudSyncModal();
+        }
       });
     }
 
@@ -1197,25 +707,7 @@ const App = {
       });
     }
 
-    if (btnLogout) {
-      btnLogout.addEventListener('click', () => {
-        if (!window.FirebaseSync) return;
-        this.openConfirmModal({
-          title: 'Keluar dari Akun?',
-          message: 'Data troli dan riwayat belanja Anda akan tetap aman tersimpan di cloud.',
-          confirmText: 'Ya, Keluar',
-          icon: 'log-out',
-          onConfirm: async () => {
-            sessionStorage.removeItem('sg_guest_unlocked');
-            await FirebaseSync.logout();
-            this.checkLandingGate();
-            SoundEngine.playTick();
-          }
-        });
-      });
-    }
-
-    // 16. Panduan Penggunaan Aplikasi & Landing Gate Listeners
+    // 16. Panduan Penggunaan Aplikasi Modal Listeners
     const btnOpenGuideModal = document.getElementById('btn-open-guide-modal');
     if (btnOpenGuideModal) {
       btnOpenGuideModal.addEventListener('click', () => {
@@ -1253,28 +745,6 @@ const App = {
         if (tab) this.switchGuideTab(tab);
       });
     });
-
-    // Landing Gate Actions
-    const btnGateAuth = document.getElementById('btn-gate-auth');
-    if (btnGateAuth) {
-      btnGateAuth.addEventListener('click', () => {
-        this.openCloudSyncModal();
-      });
-    }
-
-    const btnGateGuest = document.getElementById('btn-gate-guest');
-    if (btnGateGuest) {
-      btnGateGuest.addEventListener('click', () => {
-        this.continueAsGuest();
-      });
-    }
-
-    const btnGateGuide = document.getElementById('btn-gate-guide');
-    if (btnGateGuide) {
-      btnGateGuide.addEventListener('click', () => {
-        this.openGuideModal();
-      });
-    }
   },
 
   // Setup input listener untuk perhitungan realtime dan autocomplete

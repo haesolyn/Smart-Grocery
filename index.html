@@ -53,17 +53,211 @@
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <!-- Main Stylesheet -->
-  <link rel="stylesheet" href="css/app.css?v=10.0">
+  <link rel="stylesheet" href="css/app.css?v=10.1">
 </head>
 <body>
 
-  <!-- MOBILE DEVICE FRAME CONTAINER (Centered max-width 430px on desktop) -->
-  <div id="mobile-frame">
+  <!-- BOOT SPLASH (Tampil singkat saat cek sesi akun tersimpan) -->
+  <div id="app-boot-splash" class="app-boot-splash">
+    <div class="boot-splash-card">
+      <img src="icons/app-logo.png?v=10.1" alt="Smart Grocery" class="boot-splash-logo" onerror="this.src='icons/icon.svg'">
+      <div class="boot-splash-title">Smart Grocery</div>
+      <div class="boot-splash-sub">
+        <span class="spinner-inline" style="width: 14px; height: 14px;"></span>
+        <span>Memeriksa sesi akun...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       HALAMAN LOGIN TERPISAH DI AWAL (Sebelum masuk ke shell aplikasi)
+       =================================================================== -->
+  <div id="auth-screen" class="auth-screen" style="display: none;">
+    <div class="auth-screen-topbar">
+      <div class="header-brand">
+        <img src="icons/app-logo.png?v=10.1" alt="Smart Grocery Logo" class="header-logo" onerror="this.src='icons/icon.svg'">
+        <div class="header-title-wrap">
+          <h1>Smart Grocery</h1>
+          <div class="subtitle">
+            <i data-lucide="shield-check" style="width: 12px; height: 12px;"></i>
+            <span>Safety Tracker</span>
+          </div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="btn-auth-theme" title="Pilihan Tema Warna" aria-label="Theme Color">
+          <i data-lucide="palette" style="width: 18px; height: 18px;"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="auth-screen-main">
+      <div class="auth-screen-card">
+        <div class="gate-hero-glow"></div>
+
+        <!-- Step 1: Login / Daftar Akun (Google & Email) -->
+        <div id="auth-step-form">
+          <div class="auth-screen-header">
+            <div class="gate-icon-badge auth-screen-badge">
+              <i data-lucide="shield-check" class="gate-shield-icon"></i>
+              <div class="gate-cart-mini">
+                <i data-lucide="shopping-cart"></i>
+              </div>
+            </div>
+            <h2 class="auth-screen-title" id="auth-screen-title">Masuk ke Smart Grocery</h2>
+            <p class="auth-screen-subtitle" id="auth-screen-subtitle">Sinkronkan troli belanja &amp; batas anggaran antar perangkat.</p>
+          </div>
+
+          <!-- Metode 1: Masuk dengan Google -->
+          <button type="button" class="btn-google-login" id="btn-google-login">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+            </svg>
+            <span>Masuk dengan Google</span>
+          </button>
+
+          <!-- Pembatas / Divider -->
+          <div class="auth-divider">
+            <span>atau masuk dengan email</span>
+          </div>
+
+          <!-- Metode 2: Form Email & Kata Sandi -->
+          <form class="auth-email-form" id="auth-email-form" novalidate>
+            <div class="auth-form-group">
+              <label class="auth-label" for="auth-email-input">Alamat Email</label>
+              <div class="auth-input-wrap">
+                <i data-lucide="mail" class="auth-input-icon"></i>
+                <input type="email" id="auth-email-input" class="auth-input" placeholder="contoh@gmail.com" autocomplete="email" required>
+              </div>
+            </div>
+
+            <div class="auth-form-group">
+              <div class="auth-label-row">
+                <label class="auth-label" for="auth-password-input">Kata Sandi</label>
+                <div style="display: flex; gap: 8px; align-items: center;">
+                  <button type="button" class="auth-forgot-link" id="btn-forgot-password">Lupa sandi?</button>
+                  <span class="auth-label-sub" id="auth-pwd-helper">Min. 6 karakter</span>
+                </div>
+              </div>
+              <div class="auth-input-wrap">
+                <i data-lucide="lock" class="auth-input-icon"></i>
+                <input type="password" id="auth-password-input" class="auth-input" placeholder="Masukkan kata sandi" autocomplete="current-password" required>
+                <button type="button" class="auth-toggle-pwd-btn" id="btn-toggle-pwd" title="Lihat kata sandi" aria-label="Toggle password">
+                  <i data-lucide="eye" id="icon-pwd-eye" style="width: 15px; height: 15px;"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Alert Pesan Error Dinamis & Interaktif -->
+            <div class="auth-alert-box" id="auth-error-alert" style="display: none;">
+              <div class="auth-alert-content">
+                <div class="auth-alert-title-row">
+                  <i data-lucide="alert-circle" id="auth-error-icon" style="width: 15px; height: 15px; flex-shrink: 0; margin-top: 1px;"></i>
+                  <span id="auth-error-text">Pesan error</span>
+                </div>
+                <div class="auth-alert-actions" id="auth-error-actions" style="display: none;">
+                  <button type="button" class="btn-alert-action" id="btn-alert-switch-mode" style="display: none;">Beralih ke Masuk</button>
+                  <button type="button" class="btn-alert-action" id="btn-alert-reset-pwd" style="display: none;">Reset Sandi via Email</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tombol Submit Email -->
+            <button type="submit" class="btn-email-submit" id="btn-email-submit">
+              <i data-lucide="log-in" id="btn-email-icon" style="width: 16px; height: 16px;"></i>
+              <span id="btn-email-submit-text">Masuk dengan Email</span>
+            </button>
+
+            <!-- Switch Mode Masuk / Daftar -->
+            <div class="auth-switch-mode">
+              <span id="auth-mode-desc">Belum punya akun?</span>
+              <button type="button" class="auth-switch-link" id="btn-switch-auth-mode">Daftar Akun Baru</button>
+            </div>
+          </form>
+
+          <!-- Opsi Tamu & Panduan di bawah form -->
+          <div class="auth-guest-divider"></div>
+          <div class="auth-screen-footer-actions">
+            <button type="button" class="btn-gate-secondary" id="btn-gate-guest">
+              <i data-lucide="shopping-bag" style="width: 16px; height: 16px;"></i>
+              <span>Coba Dulu sebagai Tamu (Troli Offline)</span>
+            </button>
+            <button type="button" class="btn-gate-guide" id="btn-gate-guide">
+              <i data-lucide="book-open" style="width: 15px; height: 15px;"></i>
+              <span>Pelajari Fitur Aplikasi (Buka Panduan)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2: Verifikasi Tautan Email Resmi -->
+        <div id="auth-step-verify" style="display: none;">
+          <div class="auth-verify-container">
+            <div class="auth-verify-badge-icon">
+              <i data-lucide="mail-check" style="width: 28px; height: 28px; color: var(--accent-primary);"></i>
+            </div>
+            <div style="font-size: 17px; font-weight: 700; color: var(--text-main); margin-bottom: 4px;">Periksa Email Anda</div>
+            <div style="font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 14px;">
+              Kata sandi benar. Kami telah mengirimkan tautan verifikasi resmi ke:
+              <div style="font-weight: 700; color: var(--accent-primary); margin-top: 4px; font-size: 14px;" id="auth-verify-target-email">user@email.com</div>
+            </div>
+
+            <div class="auth-verify-instructions">
+              <div class="verify-instruction-item">
+                <span class="step-num">1</span>
+                <span>Buka aplikasi email Anda (Gmail / Yahoo / Outlook).</span>
+              </div>
+              <div class="verify-instruction-item">
+                <span class="step-num">2</span>
+                <span>Klik tautan verifikasi dari <strong>gro-pilot</strong>.</span>
+              </div>
+              <div class="verify-instruction-item">
+                <span class="step-num">3</span>
+                <span>Aplikasi ini akan otomatis masuk setelah tautan diklik.</span>
+              </div>
+            </div>
+
+            <div class="auth-alert-box state-info" id="auth-verify-status-box" style="margin-top: 12px; display: flex;">
+              <span class="spinner-inline" id="verify-spinner" style="border-top-color: var(--accent-primary); width: 14px; height: 14px; margin-top: 2px;"></span>
+              <span id="auth-verify-status-text">Menunggu Anda mengklik tautan di email...</span>
+            </div>
+
+            <button type="button" class="btn-primary" id="btn-check-verify-link" style="width: 100%; margin-top: 14px; height: 44px;">
+              <i data-lucide="check-circle" style="width: 16px; height: 16px;"></i>
+              <span id="btn-check-verify-text">Saya Sudah Klik Tautan di Email</span>
+            </button>
+
+            <div class="auth-verify-actions">
+              <button type="button" class="auth-secondary-link" id="btn-resend-otp">
+                <i data-lucide="refresh-cw" style="width: 12px; height: 12px;"></i>
+                <span id="btn-resend-otp-text">Kirim Ulang Email (60s)</span>
+              </button>
+              <span class="auth-dot-sep">•</span>
+              <button type="button" class="auth-secondary-link" id="btn-cancel-verify">
+                <span>Ganti Email / Batal</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-benefits-strip">
+        <div class="auth-benefit-pill"><i data-lucide="cloud"></i><span>Anti Data Hilang</span></div>
+        <div class="auth-benefit-pill"><i data-lucide="smartphone"></i><span>Sinkron Realtime</span></div>
+        <div class="auth-benefit-pill"><i data-lucide="trending-up"></i><span>Pantau Harga</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOBILE DEVICE FRAME CONTAINER (Terpisah dari halaman login awal) -->
+  <div id="mobile-frame" style="display: none;">
 
     <!-- APP HEADER -->
     <header class="app-header">
       <div class="header-brand">
-        <img src="icons/app-logo.png?v=10.0" alt="Smart Grocery Logo" class="header-logo" id="header-app-logo" onerror="this.src='icons/icon.svg'">
+        <img src="icons/app-logo.png?v=10.1" alt="Smart Grocery Logo" class="header-logo" id="header-app-logo" onerror="this.src='icons/icon.svg'">
         <div class="header-title-wrap">
           <h1>Smart Grocery</h1>
           <div class="subtitle">
@@ -98,7 +292,7 @@
           </div>
         </button>
         <!-- Panduan Aplikasi Button -->
-        <button type="button" class="icon-btn" id="btn-open-guide-modal" title="Panduan Aplikasi" aria-label="Panduan Aplikasi" onclick="App.openGuideModal()">
+        <button type="button" class="icon-btn" id="btn-open-guide-modal" title="Panduan Aplikasi" aria-label="Panduan Aplikasi">
           <i data-lucide="help-circle" style="width: 18px; height: 18px;"></i>
         </button>
         <!-- Theme Palette Switcher Button -->
@@ -167,60 +361,8 @@
            TAB 1: BELANJA (CART / CURRENT TROLLEY)
            =================================================================== -->
       <section class="tab-view active" id="view-belanja">
-        <!-- F-00: HERO LANDING GATE (Wajib Ajakan Masuk / Buat Akun Terlebih Dahulu) -->
-        <div class="landing-login-gate" id="landing-login-gate">
-          <div class="gate-hero-glow"></div>
-          <div class="gate-icon-badge">
-            <i data-lucide="shield-check" class="gate-shield-icon"></i>
-            <div class="gate-cart-mini">
-              <i data-lucide="shopping-cart"></i>
-            </div>
-          </div>
-          <h2 class="gate-title">Yuk Masuk / Buat Akun Dulu! ✨</h2>
-          <p class="gate-subtitle">Agar troli belanja supermarket dan saldo batas anggaranmu otomatis tersimpan aman di Cloud Firestore & tersinkronisasi realtime antar perangkat.</p>
-
-          <div class="gate-benefits-grid">
-            <div class="gate-benefit-item">
-              <div class="gate-benefit-icon"><i data-lucide="cloud"></i></div>
-              <div class="gate-benefit-text">
-                <strong>Anti Data Hilang</strong>
-                <span>Data belanjaan tetap aman tersimpan walau HP mati, reload browser, atau ganti HP.</span>
-              </div>
-            </div>
-            <div class="gate-benefit-item">
-              <div class="gate-benefit-icon"><i data-lucide="smartphone"></i></div>
-              <div class="gate-benefit-text">
-                <strong>Sinkron Antar Perangkat</strong>
-                <span>Cukup masuk dengan akun yang sama untuk memantau troli bersama secara realtime.</span>
-              </div>
-            </div>
-            <div class="gate-benefit-item">
-              <div class="gate-benefit-icon"><i data-lucide="trending-up"></i></div>
-              <div class="gate-benefit-text">
-                <strong>Pantau Kenaikan Harga</strong>
-                <span>Sistem otomatis membandingkan harga barang vs belanjaanmu bulan lalu.</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="gate-actions-wrap">
-            <button type="button" class="btn-gate-primary" id="btn-gate-auth" onclick="App.openCloudSyncModal()">
-              <i data-lucide="log-in" style="width: 18px; height: 18px;"></i>
-              <span>Masuk / Buat Akun Sekarang</span>
-            </button>
-            <button type="button" class="btn-gate-secondary" id="btn-gate-guest" onclick="App.continueAsGuest()">
-              <i data-lucide="shopping-bag" style="width: 16px; height: 16px;"></i>
-              <span>Coba Dulu sebagai Tamu (Troli Offline)</span>
-            </button>
-            <button type="button" class="btn-gate-guide" id="btn-gate-guide" onclick="App.openGuideModal()">
-              <i data-lucide="book-open" style="width: 15px; height: 15px;"></i>
-              <span>Pelajari Fitur Aplikasi (Buka Panduan)</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- AREA AKTIF BELANJA (Terbuka saat sudah login ATAU tamu memilih coba dulu) -->
-        <div id="active-shopping-area" style="display: none;">
+        <!-- AREA AKTIF BELANJA -->
+        <div id="active-shopping-area">
           <div class="view-header-row">
             <div class="view-title">
               <i data-lucide="shopping-cart" style="width: 18px; height: 18px; color: var(--color-safe-light);"></i>
@@ -244,7 +386,7 @@
               <div class="home-auth-title">Mode Tamu (Offline)</div>
               <div class="home-auth-desc">Troli saat ini hanya tersimpan di browser ini. Yuk masuk akun agar tersimpan permanen di Cloud!</div>
             </div>
-            <button type="button" class="home-auth-btn" id="btn-home-guest-auth" onclick="App.openCloudSyncModal()" aria-label="Masuk atau Buat Akun">
+            <button type="button" class="home-auth-btn" id="btn-home-guest-auth" aria-label="Masuk atau Buat Akun">
               <span>Masuk / Simpan</span>
               <i data-lucide="arrow-right" style="width: 13px; height: 13px;"></i>
             </button>
@@ -262,7 +404,7 @@
               </div>
               <div class="home-auth-desc">Troli belanja Anda tersinkron aman di Cloud Firestore</div>
             </div>
-            <button type="button" class="home-auth-btn secondary" id="btn-home-open-account" onclick="App.openCloudSyncModal()" aria-label="Kelola Akun">
+            <button type="button" class="home-auth-btn secondary" id="btn-home-open-account" aria-label="Kelola Akun">
               <span>Kelola Akun</span>
             </button>
           </div>
@@ -686,7 +828,7 @@
     </div>
 
     <!-- ===================================================================
-         MODAL BOTTOM SHEET: FIREBASE CLOUD SYNC (gro-pilot)
+         MODAL BOTTOM SHEET: STATUS AKUN PENGGUNA & CLOUD SYNC
          =================================================================== -->
     <div class="modal-overlay" id="modal-cloud-sync">
       <div class="bottom-sheet">
@@ -701,140 +843,20 @@
           </button>
         </div>
 
-        <!-- GOOGLE & EMAIL AUTHENTICATION CARD (Clean Apple-style UI) -->
         <div class="auth-card" id="auth-card">
-          <!-- Logged Out View -->
-          <div class="auth-logged-out" id="auth-logged-out">
-            <!-- Step 1: Pilihan Metode Login (Google & Email) -->
-            <div id="auth-step-form">
-              <div style="text-align: center; margin-bottom: 14px;">
-                <div style="font-size: 16px; font-weight: 700; color: var(--text-main); margin-bottom: 3px;">Masuk ke Smart Grocery</div>
-                <div style="font-size: 12px; color: var(--text-muted);">Pilih metode login untuk sinkronisasi troli antar perangkat.</div>
-              </div>
-
-              <!-- Metode 1: Masuk dengan Google -->
-              <button type="button" class="btn-google-login" id="btn-google-login" style="width: 100%;">
-                <svg viewBox="0 0 24 24" width="18" height="18">
-                  <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                  <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-                  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
-                </svg>
-                <span>Masuk dengan Google</span>
-              </button>
-
-              <!-- Pembatas / Divider -->
-              <div class="auth-divider">
-                <span>atau masuk dengan email</span>
-              </div>
-
-              <!-- Metode 2: Form Email & Kata Sandi -->
-              <div class="auth-email-form">
-                <div class="auth-form-group">
-                  <label class="auth-label" for="auth-email-input">Alamat Email</label>
-                  <div class="auth-input-wrap">
-                    <i data-lucide="mail" class="auth-input-icon"></i>
-                    <input type="email" id="auth-email-input" class="auth-input" placeholder="contoh@gmail.com" autocomplete="email" required>
-                  </div>
-                </div>
-
-                <div class="auth-form-group">
-                  <div class="auth-label-row">
-                    <label class="auth-label" for="auth-password-input">Kata Sandi</label>
-                    <div style="display: flex; gap: 8px; align-items: center;">
-                      <button type="button" class="auth-forgot-link" id="btn-forgot-password">Lupa sandi?</button>
-                      <span class="auth-label-sub" id="auth-pwd-helper">Min. 6 karakter</span>
-                    </div>
-                  </div>
-                  <div class="auth-input-wrap">
-                    <i data-lucide="lock" class="auth-input-icon"></i>
-                    <input type="password" id="auth-password-input" class="auth-input" placeholder="Masukkan kata sandi" autocomplete="current-password" required>
-                    <button type="button" class="auth-toggle-pwd-btn" id="btn-toggle-pwd" title="Lihat kata sandi" aria-label="Toggle password">
-                      <i data-lucide="eye" id="icon-pwd-eye" style="width: 15px; height: 15px;"></i>
-                    </button>
-                  </div>
-                </div>
-
-                <!-- Alert Pesan Error Dinamis & Interaktif -->
-                <div class="auth-alert-box" id="auth-error-alert" style="display: none;">
-                  <div class="auth-alert-content">
-                    <div class="auth-alert-title-row">
-                      <i data-lucide="alert-circle" id="auth-error-icon" style="width: 15px; height: 15px; flex-shrink: 0; margin-top: 1px;"></i>
-                      <span id="auth-error-text">Pesan error</span>
-                    </div>
-                    <div class="auth-alert-actions" id="auth-error-actions" style="display: none;">
-                      <button type="button" class="btn-alert-action" id="btn-alert-switch-mode" style="display: none;">Beralih ke Masuk</button>
-                      <button type="button" class="btn-alert-action" id="btn-alert-reset-pwd" style="display: none;">Reset Sandi via Email</button>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Tombol Submit Email -->
-                <button type="button" class="btn-email-submit" id="btn-email-submit">
-                  <i data-lucide="log-in" id="btn-email-icon" style="width: 16px; height: 16px;"></i>
-                  <span id="btn-email-submit-text">Masuk dengan Email</span>
-                </button>
-
-                <!-- Switch Mode Masuk / Daftar -->
-                <div class="auth-switch-mode">
-                  <span id="auth-mode-desc">Belum punya akun?</span>
-                  <button type="button" class="auth-switch-link" id="btn-switch-auth-mode">Daftar Akun Baru</button>
-                </div>
-              </div>
+          <!-- Mode Tamu Info (Arahkan ke halaman Login terpisah) -->
+          <div id="auth-guest-modal-view" style="text-align: center; padding: 6px 0;">
+            <div class="auth-verify-badge-icon" style="margin-bottom: 12px;">
+              <i data-lucide="user-plus" style="width: 24px; height: 24px; color: var(--accent-primary);"></i>
             </div>
-
-            <!-- Step 2: Verifikasi Tautan Email Resmi (Wajib meski password benar) -->
-            <div id="auth-step-verify" style="display: none;">
-              <div class="auth-verify-container">
-                <div class="auth-verify-badge-icon">
-                  <i data-lucide="mail-check" style="width: 28px; height: 28px; color: var(--accent-primary);"></i>
-                </div>
-                <div style="font-size: 17px; font-weight: 700; color: var(--text-main); margin-bottom: 4px;">Periksa Email Anda</div>
-                <div style="font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 14px;">
-                  Kata sandi benar. Kami telah mengirimkan tautan verifikasi resmi ke:
-                  <div style="font-weight: 700; color: var(--accent-primary); margin-top: 4px; font-size: 14px;" id="auth-verify-target-email">user@email.com</div>
-                </div>
-
-                <div class="auth-verify-instructions">
-                  <div class="verify-instruction-item">
-                    <span class="step-num">1</span>
-                    <span>Buka aplikasi email Anda (Gmail / Yahoo / Outlook).</span>
-                  </div>
-                  <div class="verify-instruction-item">
-                    <span class="step-num">2</span>
-                    <span>Klik tautan verifikasi dari <strong>gro-pilot</strong>.</span>
-                  </div>
-                  <div class="verify-instruction-item">
-                    <span class="step-num">3</span>
-                    <span>Aplikasi ini akan otomatis masuk setelah tautan diklik.</span>
-                  </div>
-                </div>
-
-                <!-- Status Deteksi Otomatis Realtime -->
-                <div class="auth-alert-box state-info" id="auth-verify-status-box" style="margin-top: 12px; display: flex;">
-                  <span class="spinner-inline" id="verify-spinner" style="border-top-color: var(--accent-primary); width: 14px; height: 14px; margin-top: 2px;"></span>
-                  <span id="auth-verify-status-text">Menunggu Anda mengklik tautan di email...</span>
-                </div>
-
-                <!-- Tombol Cek Manual (Seketika jika sudah klik tautan) -->
-                <button type="button" class="btn-primary" id="btn-check-verify-link" style="width: 100%; margin-top: 14px; height: 44px;">
-                  <i data-lucide="check-circle" style="width: 16px; height: 16px;"></i>
-                  <span id="btn-check-verify-text">Saya Sudah Klik Tautan di Email</span>
-                </button>
-
-                <!-- Tombol Kirim Ulang & Ganti Email -->
-                <div class="auth-verify-actions">
-                  <button type="button" class="auth-secondary-link" id="btn-resend-otp">
-                    <i data-lucide="refresh-cw" style="width: 12px; height: 12px;"></i>
-                    <span id="btn-resend-otp-text">Kirim Ulang Email (60s)</span>
-                  </button>
-                  <span class="auth-dot-sep">•</span>
-                  <button type="button" class="auth-secondary-link" id="btn-cancel-verify">
-                    <span>Ganti Email / Batal</span>
-                  </button>
-                </div>
-              </div>
+            <div style="font-size: 16px; font-weight: 700; color: var(--text-main); margin-bottom: 4px;">Mode Tamu (Offline)</div>
+            <div style="font-size: 12px; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px;">
+              Troli Anda saat ini hanya tersimpan di browser perangkat ini. Masuk atau buat akun agar data tersimpan aman di Cloud Firestore.
             </div>
+            <button type="button" class="btn-primary" id="btn-modal-go-login" style="width: 100%; height: 46px;">
+              <i data-lucide="log-in" style="width: 17px; height: 17px;"></i>
+              <span>Masuk / Buat Akun</span>
+            </button>
           </div>
 
           <!-- Logged In View -->
@@ -861,6 +883,8 @@
         </div>
       </div>
     </div>
+
+  </div> <!-- /#mobile-frame -->
 
     <!-- ===================================================================
          MODAL BOTTOM SHEET: PILIHAN TEMA & WARNA TAMPILAN
@@ -1027,7 +1051,7 @@
             <i data-lucide="book-open" style="color: var(--accent-primary);"></i>
             <span>Panduan Penggunaan Aplikasi</span>
           </div>
-          <button type="button" class="sheet-close-btn" id="btn-close-guide" onclick="App.closeGuideModal()" aria-label="Tutup Panduan">
+          <button type="button" class="sheet-close-btn" id="btn-close-guide" aria-label="Tutup Panduan">
             <i data-lucide="x"></i>
           </button>
         </div>
@@ -1244,7 +1268,7 @@
           </div>
 
           <!-- Bottom CTA Action -->
-          <button type="button" class="btn-primary" id="btn-guide-start" onclick="App.closeGuideModal()" style="width: 100%; margin-top: 16px; padding: 14px; font-weight: 800;">
+          <button type="button" class="btn-primary" id="btn-guide-start" style="width: 100%; margin-top: 16px; padding: 14px; font-weight: 800;">
             <i data-lucide="shopping-bag" style="width: 18px; height: 18px;"></i>
             <span>Siap, Mulai Belanja Sekarang!</span>
           </button>
@@ -1275,21 +1299,20 @@
       <span id="toast-text">Pemberitahuan</span>
     </div>
 
-  </div> <!-- /#mobile-frame -->
-
   <!-- Firebase App, Auth & Cloud Firestore (Compat SDK) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
-  <script src="js/firebase-config.js?v=10.0"></script>
+  <script src="js/firebase-config.js?v=10.1"></script>
 
   <!-- Application Logic Scripts -->
-  <script src="js/sound.js?v=10.0"></script>
-  <script src="js/comparator.js?v=10.0"></script>
-  <script src="js/grocery.js?v=10.0"></script>
-  <script src="js/budget.js?v=10.0"></script>
-  <script src="js/history.js?v=10.0"></script>
-  <script src="js/pwa.js?v=10.0"></script>
-  <script src="js/app.js?v=10.0"></script>
+  <script src="js/sound.js?v=10.1"></script>
+  <script src="js/comparator.js?v=10.1"></script>
+  <script src="js/grocery.js?v=10.1"></script>
+  <script src="js/budget.js?v=10.1"></script>
+  <script src="js/history.js?v=10.1"></script>
+  <script src="js/pwa.js?v=10.1"></script>
+  <script src="js/auth.js?v=10.1"></script>
+  <script src="js/app.js?v=10.1"></script>
 </body>
 </html>

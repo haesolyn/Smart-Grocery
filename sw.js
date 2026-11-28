@@ -1,10 +1,11 @@
-const CACHE_NAME = 'smart-grocery-v49';
+const CACHE_NAME = 'smart-grocery-v50';
 const ASSETS = [
   './',
   './index.html',
   './css/app.css',
   './favicon.ico',
   './js/firebase-config.js',
+  './js/auth.js',
   './js/app.js',
   './js/grocery.js',
   './js/comparator.js',

@@ -21,6 +21,7 @@ const FirebaseSync = {
   auth: null,
   currentUser: null,
   isInitialized: false,
+  authStateResolved: false,
   isConnected: false,
   isSyncing: false,
   lastSyncedAt: null,
@@ -29,17 +30,21 @@ const FirebaseSync = {
   syncDebounceTimer: null,
   pendingEmailVerification: null,
   pendingEmailUser: null,
-  // Mendapatkan dokumen referensi Firestore (Akun Google atau Sesi Bersama Multi-Device)
+  hasExplicitSharedSession() {
+    const urlParams = new URLSearchParams(window.location.search);
+    return Boolean(urlParams.get('session'));
+  },
+  // Mendapatkan dokumen referensi Firestore (Akun Google/Email atau Sesi Bersama via ?session=...)
   getTargetDocRef() {
     if (!this.db) return null;
     if (this.currentUser && this.currentUser.uid) {
       // PER-USER: Setiap user memiliki dokumen tersendiri yang terisolasi aman
       return this.db.collection('users').doc(this.currentUser.uid);
     }
-    // Sesi Belanja Bersama Multi-Device (SRS F-06B onSnapshot):
-    // Memungkinkan sinkronisasi instan antar HP dan PC tanpa harus login akun di PC lab
+    // Sesi Belanja Bersama Multi-Device (hanya aktif jika parameter ?session= diberikan)
     const urlParams = new URLSearchParams(window.location.search);
-    const sessionId = urlParams.get('session') || localStorage.getItem('sg_cloud_session') || 'sesi_rian';
+    const sessionId = urlParams.get('session');
+    if (!sessionId) return null;
     return this.db.collection('shared_sessions').doc(sessionId);
   },
 
@@ -49,7 +54,9 @@ const FirebaseSync = {
 
     if (typeof firebase === 'undefined') {
       console.warn('[FirebaseSync] Firebase SDK belum termuat. Berjalan dalam mode LocalStorage murni.');
+      this.authStateResolved = true;
       this.updateStatusBadge('offline', 'Firebase SDK tidak tersedia');
+      this.notifyAuthGate();
       return;
     }
 
@@ -96,6 +103,9 @@ const FirebaseSync = {
           console.log('[FirebaseSync] ✅ ActionCode verifikasi email berhasil diterapkan!');
           window.history.replaceState({}, document.title, window.location.pathname);
           if (this.auth.currentUser) {
+            try {
+              await this.auth.currentUser.reload();
+            } catch (e) {}
             await this.completeEmailVerification(this.auth.currentUser);
           }
         }).catch(err => {
@@ -122,7 +132,17 @@ const FirebaseSync = {
 
     } catch (err) {
       console.error('[FirebaseSync] Inisialisasi gagal:', err);
+      this.authStateResolved = true;
       this.updateStatusBadge('error', 'Gagal inisialisasi: ' + err.message);
+      this.notifyAuthGate();
+    }
+  },
+
+  notifyAuthGate() {
+    if (window.AuthUI && typeof AuthUI.updateGateView === 'function') {
+      AuthUI.updateGateView();
+    } else if (window.App && typeof App.checkLandingGate === 'function') {
+      App.checkLandingGate();
     }
   },
 
@@ -141,6 +161,8 @@ const FirebaseSync = {
 
   // Handler saat status login user berubah
   async handleAuthStateChange(user) {
+    this.authStateResolved = true;
+
     if (user) {
       // Periksa apakah login via Google atau Email
       const isGoogle = user.providerData && user.providerData.some(p => p.providerId === 'google.com');
@@ -158,12 +180,21 @@ const FirebaseSync = {
         console.log(`[FirebaseSync] ⏳ Kredensial email benar untuk ${user.email}, menahan akses menunggu verifikasi tautan email.`);
         this.currentUser = null;
         this.pendingEmailUser = user;
+        if (!this.pendingEmailVerification) {
+          this.pendingEmailVerification = {
+            user: user,
+            email: this.fromAuthEmail(user.email),
+            authEmail: user.email,
+            startedAt: Date.now()
+          };
+        }
         this.updateAuthUI(null);
         return;
       }
 
       this.currentUser = user;
       this.pendingEmailUser = null;
+      this.pendingEmailVerification = null;
       this.updateAuthUI(user);
 
       const displayEmail = this.fromAuthEmail(user.email);
@@ -180,9 +211,18 @@ const FirebaseSync = {
       this.currentUser = null;
       this.pendingEmailUser = null;
       this.updateAuthUI(null);
-      console.log('[FirebaseSync] Mode Sesi Bersama Multi-Device (SRS F-06B). Siap sinkron live antar HP & PC.');
-      this.updateStatusBadge('online', 'Sesi Realtime Cloud Aktif');
-      this.startRealtimeListener();
+      if (this.hasExplicitSharedSession()) {
+        console.log('[FirebaseSync] Mode Sesi Bersama Multi-Device (SRS F-06B). Siap sinkron live antar HP & PC.');
+        this.updateStatusBadge('online', 'Sesi Realtime Cloud Aktif');
+        this.startRealtimeListener();
+      } else {
+        if (this.unsubscribeSnapshot) {
+          this.unsubscribeSnapshot();
+          this.unsubscribeSnapshot = null;
+        }
+        this.isConnected = false;
+        this.updateStatusBadge('offline', 'Mode Lokal / Tamu');
+      }
     }
   },
 
@@ -461,12 +501,24 @@ const FirebaseSync = {
       }
       this.pendingEmailVerification = null;
       this.pendingEmailUser = null;
+      if (this.syncDebounceTimer) {
+        clearTimeout(this.syncDebounceTimer);
+        this.syncDebounceTimer = null;
+      }
       if (this.unsubscribeSnapshot) {
         this.unsubscribeSnapshot();
         this.unsubscribeSnapshot = null;
       }
       await this.auth.signOut();
       this.currentUser = null;
+      localStorage.removeItem('sg_cart_items');
+      localStorage.removeItem('sg_shopping_history');
+      if (window.App) {
+        if (typeof App.renderCart === 'function') App.renderCart();
+        if (typeof App.renderSafetyCap === 'function') App.renderSafetyCap();
+        if (typeof App.renderHistory === 'function') App.renderHistory();
+        if (typeof App.updateStats === 'function') App.updateStats();
+      }
       this.updateAuthUI(null);
       if (window.App && typeof App.showToast === 'function') {
         App.showToast('Berhasil keluar dari akun', 'info');
@@ -476,9 +528,9 @@ const FirebaseSync = {
     }
   },
 
-  // 8. Update Tampilan UI Akun (Header, Modal Sync, dan Tab Anggaran)
+  // 8. Update Tampilan UI Akun (Header, Modal Akun, dan Banner Home)
   updateAuthUI(user) {
-    const loggedOutCards = document.querySelectorAll('.auth-logged-out');
+    const guestModalView = document.getElementById('auth-guest-modal-view');
     const loggedInCards = document.querySelectorAll('.auth-logged-in');
     const headerAvatar = document.getElementById('header-user-avatar');
     const homeGuest = document.getElementById('home-auth-guest');
@@ -487,8 +539,8 @@ const FirebaseSync = {
     const authMethodText = document.getElementById('user-auth-method-text');
 
     if (user) {
-      // Sembunyikan form login, tampilkan profil user
-      loggedOutCards.forEach(el => el.style.display = 'none');
+      // Tampilkan profil user di modal akun & banner home
+      if (guestModalView) guestModalView.style.display = 'none';
       loggedInCards.forEach(el => el.style.display = 'block');
       if (homeGuest) homeGuest.style.display = 'none';
       if (homeUser) homeUser.style.display = 'flex';
@@ -548,13 +600,13 @@ const FirebaseSync = {
         }
       }
     } else {
-      // Tampilkan form login
-      loggedOutCards.forEach(el => el.style.display = 'block');
+      // Mode Tamu / Belum Login
+      if (guestModalView) guestModalView.style.display = 'block';
       loggedInCards.forEach(el => el.style.display = 'none');
       if (homeGuest) homeGuest.style.display = 'flex';
       if (homeUser) homeUser.style.display = 'none';
 
-      // Reset step views: tampilkan form login, sembunyikan form verify jika tidak ada pending
+      // Reset step views di layar login terpisah
       const stepForm = document.getElementById('auth-step-form');
       const stepVerify = document.getElementById('auth-step-verify');
       if (stepForm && stepVerify) {
@@ -580,10 +632,8 @@ const FirebaseSync = {
       App.initLucideIcons();
     }
 
-    // Pastikan Landing Gate sinkron dengan status auth terbaru
-    if (window.App && typeof App.checkLandingGate === 'function') {
-      App.checkLandingGate();
-    }
+    // Sinkronkan tampilan gate layar login terpisah vs main app
+    this.notifyAuthGate();
   },
 
   // Realtime Snapshot Listener: Aktif untuk Akun Google maupun Sesi Bersama Multi-Device (SRS F-06B)
