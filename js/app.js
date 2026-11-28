@@ -681,28 +681,10 @@ const App = {
       });
     }
 
-    // 15. Header Account Button & Home Auth Banner Handlers (Login terkelola di AuthUI)
+    // 15. Header Account Button Handler (Login terkelola di AuthUI)
     const btnHeaderAuth = document.getElementById('btn-header-auth');
     if (btnHeaderAuth) {
       btnHeaderAuth.addEventListener('click', () => {
-        this.openCloudSyncModal();
-      });
-    }
-
-    const btnHomeGuestAuth = document.getElementById('btn-home-guest-auth');
-    if (btnHomeGuestAuth) {
-      btnHomeGuestAuth.addEventListener('click', () => {
-        if (window.AuthUI && typeof AuthUI.goToLogin === 'function') {
-          AuthUI.goToLogin();
-        } else {
-          this.openCloudSyncModal();
-        }
-      });
-    }
-
-    const btnHomeOpenAccount = document.getElementById('btn-home-open-account');
-    if (btnHomeOpenAccount) {
-      btnHomeOpenAccount.addEventListener('click', () => {
         this.openCloudSyncModal();
       });
     }

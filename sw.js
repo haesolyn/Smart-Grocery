@@ -1,4 +1,4 @@
-const CACHE_NAME = 'smart-grocery-v53';
+const CACHE_NAME = 'smart-grocery-v54';
 const ASSETS = [
   './',
   './index.html',

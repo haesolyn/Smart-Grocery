@@ -528,22 +528,18 @@ const FirebaseSync = {
     }
   },
 
-  // 8. Update Tampilan UI Akun (Header, Modal Akun, dan Banner Home)
+  // 8. Update Tampilan UI Akun (Header dan Modal Akun)
   updateAuthUI(user) {
     const guestModalView = document.getElementById('auth-guest-modal-view');
     const loggedInCards = document.querySelectorAll('.auth-logged-in');
     const headerAvatar = document.getElementById('header-user-avatar');
-    const homeGuest = document.getElementById('home-auth-guest');
-    const homeUser = document.getElementById('home-auth-user');
     const authBadge = document.getElementById('user-auth-badge');
     const authMethodText = document.getElementById('user-auth-method-text');
 
     if (user) {
-      // Tampilkan profil user di modal akun & banner home
+      // Tampilkan profil user di modal akun
       if (guestModalView) guestModalView.style.display = 'none';
       loggedInCards.forEach(el => el.style.display = 'block');
-      if (homeGuest) homeGuest.style.display = 'none';
-      if (homeUser) homeUser.style.display = 'flex';
 
       const isGoogle = user.providerData && user.providerData.some(p => p.providerId === 'google.com');
 
@@ -603,8 +599,6 @@ const FirebaseSync = {
       // Mode Tamu / Belum Login
       if (guestModalView) guestModalView.style.display = 'block';
       loggedInCards.forEach(el => el.style.display = 'none');
-      if (homeGuest) homeGuest.style.display = 'flex';
-      if (homeUser) homeUser.style.display = 'none';
 
       // Reset step views di layar login terpisah
       const stepForm = document.getElementById('auth-step-form');
