@@ -52,28 +52,115 @@ const PWAHandler = {
     this.hideInstallUI();
   },
 
+  swRegistration: null,
+  lastUpdateCheckAt: 0,
+  initialSwVersion: null,
+  isReloading: false,
+
+  async fetchSwVersion() {
+    try {
+      const res = await fetch('./sw.js?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return null;
+      const text = await res.text();
+      const match = text.match(/CACHE_NAME\s*=\s*['"]([^'"]+)['"]/);
+      return match ? match[1] : null;
+    } catch (e) {
+      return null;
+    }
+  },
+
+  triggerAutoReload() {
+    if (this.isReloading) return;
+    this.isReloading = true;
+    window.location.reload();
+  },
+
+  async checkForUpdates(force = false) {
+    if (!navigator.onLine || this.isReloading) return;
+    const now = Date.now();
+    if (!force && now - this.lastUpdateCheckAt < 10000) return;
+    this.lastUpdateCheckAt = now;
+
+    try {
+      if (this.swRegistration) {
+        await this.swRegistration.update();
+        if (this.swRegistration.waiting) {
+          this.swRegistration.waiting.postMessage({ type: 'SKIP_WAITING' });
+        }
+      }
+
+      // Fallback untuk browser tanpa controller SW aktif
+      if (!('serviceWorker' in navigator) || !navigator.serviceWorker.controller) {
+        const latestVersion = await this.fetchSwVersion();
+        if (latestVersion && this.initialSwVersion && latestVersion !== this.initialSwVersion) {
+          console.log('[PWA] Versi baru terdeteksi (' + latestVersion + '), memuat ulang otomatis...');
+          this.triggerAutoReload();
+        }
+      }
+    } catch (err) {
+      console.warn('[PWA] Update check notice:', err);
+    }
+  },
+
   init() {
-    // 1. Daftarkan Service Worker dengan auto-update
+    // 1. Daftarkan Service Worker dengan auto-update instan tanpa tunggu user refresh manual
     if ('serviceWorker' in navigator) {
-      let refreshing = false;
+      let hadController = Boolean(navigator.serviceWorker.controller);
+
       navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (!refreshing) {
-          refreshing = true;
-          window.location.reload();
+        if (hadController) {
+          this.triggerAutoReload();
+        } else {
+          hadController = true;
         }
       });
 
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js')
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
           .then((reg) => {
             console.log('[PWA] Service Worker terdaftar dengan scope:', reg.scope);
-            reg.update();
+            this.swRegistration = reg;
+
+            if (reg.waiting && navigator.serviceWorker.controller) {
+              reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+            }
+
+            reg.addEventListener('updatefound', () => {
+              const newWorker = reg.installing;
+              if (!newWorker) return;
+              newWorker.addEventListener('statechange', () => {
+                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                  newWorker.postMessage({ type: 'SKIP_WAITING' });
+                }
+              });
+            });
+
+            this.checkForUpdates(true);
           })
           .catch((err) => {
             console.warn('[PWA] Service Worker gagal didaftarkan:', err);
           });
       });
     }
+
+    // Simpan versi awal sw.js untuk fallback auto-reload jika SW belum mengontrol halaman
+    this.fetchSwVersion().then((ver) => {
+      if (ver) this.initialSwVersion = ver;
+    });
+
+    // Cek pembaruan otomatis saat tab dibuka kembali, fokus, online, atau berkala tiap 30 detik
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        this.checkForUpdates();
+      }
+    });
+    window.addEventListener('focus', () => this.checkForUpdates());
+    window.addEventListener('online', () => this.checkForUpdates(true));
+    setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        this.checkForUpdates();
+      }
+    }, 30000);
 
     // 2. Tangkap event beforeinstallprompt untuk custom install banner & tombol di Anggaran
     window.addEventListener('beforeinstallprompt', (e) => {
