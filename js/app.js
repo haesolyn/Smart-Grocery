@@ -1788,10 +1788,12 @@ const App = {
     const historyList = ShoppingHistory.getHistory();
     const statAvg = document.getElementById('stat-avg-spent');
     const statSaved = document.getElementById('stat-total-saved');
+    const statsGrid = (statAvg && statAvg.closest('.budget-stats-grid')) || document.querySelector('.budget-stats-grid');
 
     if (historyList.length === 0) {
       if (statAvg) statAvg.textContent = 'Rp 0';
       if (statSaved) statSaved.textContent = 'Rp 0';
+      if (statsGrid) statsGrid.classList.remove('is-stacked');
       return;
     }
 
@@ -1803,8 +1805,14 @@ const App = {
     });
 
     const avg = totalSpent / historyList.length;
-    if (statAvg) statAvg.textContent = this.formatRupiah(avg);
-    if (statSaved) statSaved.textContent = this.formatRupiah(totalSaved);
+    const avgStr = this.formatRupiah(avg);
+    const savedStr = this.formatRupiah(totalSaved);
+
+    if (statAvg) statAvg.textContent = avgStr;
+    if (statSaved) statSaved.textContent = savedStr;
+    if (statsGrid) {
+      statsGrid.classList.toggle('is-stacked', avgStr.length > 13 || savedStr.length > 13);
+    }
   },
 
   // Toast Notification (Menyesuaikan Tema Dinamis)

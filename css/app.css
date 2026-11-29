@@ -3070,13 +3070,20 @@ body {
   margin-bottom: 16px;
 }
 
+.budget-stats-grid.is-stacked {
+  grid-template-columns: 1fr;
+}
+
 .stat-box {
   background: var(--bg-surface-elevated);
   border-radius: var(--radius-md);
-  padding: 12px;
+  padding: 12px 14px;
   border: 1px solid var(--border-subtle);
   min-width: 0;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 
 .stat-box .title {
@@ -3087,9 +3094,10 @@ body {
 }
 
 .stat-box .number {
-  font-size: 16px;
+  font-size: clamp(13px, 3.8vw, 16px);
   font-weight: 800;
   color: var(--text-main);
+  line-height: 1.25;
   overflow-wrap: anywhere;
 }
 
