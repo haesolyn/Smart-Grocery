@@ -955,17 +955,13 @@ body {
   font-weight: 700;
 }
 
-/* Overbudget Warning Banner (SRS F-05) - Floating overlay without shifting layout */
+/* Overbudget Warning Banner (SRS F-05) - Positioned cleanly above Safety Cap */
 .overbudget-banner {
-  position: absolute;
-  top: 66px;
-  left: 14px;
-  right: 14px;
+  position: relative;
+  margin: 10px 14px 0;
+  flex-shrink: 0;
   z-index: 95;
-  margin: 0;
   background: linear-gradient(135deg, rgba(239, 68, 68, 0.96) 0%, rgba(185, 28, 28, 0.96) 100%);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
   color: #ffffff;
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: var(--radius-md);
@@ -976,15 +972,13 @@ body {
   font-size: 12px;
   font-weight: 700;
   line-height: 1.4;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 4px 14px rgba(239, 68, 68, 0.35);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35), 0 4px 12px rgba(239, 68, 68, 0.3);
   animation: bannerPulse 2s infinite ease-in-out;
 }
 
 @media (min-width: 768px) {
   .overbudget-banner {
-    top: 76px;
-    max-width: 560px;
-    margin: 0 auto;
+    margin: 12px 14px 0;
   }
 }
 
