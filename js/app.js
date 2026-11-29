@@ -1483,7 +1483,16 @@ const App = {
     const modal = document.getElementById('modal-checkout');
     const totalDisplay = document.getElementById('checkout-total-display');
     const savingsDisplay = document.getElementById('checkout-savings-display');
+    const storeInput = document.getElementById('checkout-store-name');
+    const storeSelect = document.getElementById('select-store-location');
     const totals = GroceryEngine.getCartTotals();
+
+    if (storeInput) {
+      const selectedStore = (storeSelect && storeSelect.value && storeSelect.value !== '__ADD_NEW__')
+        ? storeSelect.value
+        : (localStorage.getItem('sg_active_store') || 'Lotte Mart Grocery - Puri Indah');
+      storeInput.value = selectedStore;
+    }
 
     if (totalDisplay) totalDisplay.textContent = this.formatRupiah(totals.totalExpenditure);
     if (savingsDisplay) {
