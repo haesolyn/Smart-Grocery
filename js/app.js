@@ -239,7 +239,7 @@ const App = {
       if (savedMode === 'light' || savedMode === 'dark') {
         this.currentThemeMode = savedMode;
       }
-    } catch (e) {}
+    } catch (e) { }
 
     this.applyTheme(false);
   },
@@ -314,7 +314,7 @@ const App = {
     try {
       localStorage.setItem('sg_theme_color', this.currentThemeColor);
       localStorage.setItem('sg_theme_mode', this.currentThemeMode);
-    } catch (e) {}
+    } catch (e) { }
 
     this.initLucideIcons();
 
@@ -1026,7 +1026,7 @@ const App = {
   // =========================================================================
   renderSafetyCap() {
     const widget = document.getElementById('safety-cap-widget');
-    const currentUser = window.FirebaseSync && window.FirebaseSync.auth && window.FirebaseSync.auth.currentUser;
+    const currentUser = window.FirebaseSync ? FirebaseSync.currentUser : null;
     const isGuestUnlocked = sessionStorage.getItem('sg_guest_unlocked') === 'true';
 
     // Sembunyikan total belanja & safety cap saat pengguna belum login / belum memilih mode tamu
@@ -1034,6 +1034,8 @@ const App = {
       if (widget) widget.style.display = 'none';
       return;
     }
+
+    if (widget) widget.style.display = 'block';
 
     const totals = GroceryEngine.getCartTotals();
     const evaluation = BudgetSafetyCap.evaluateStatus(totals.totalExpenditure);

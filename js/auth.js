@@ -57,6 +57,11 @@ const AuthUI = {
         fabBtn.style.display = App.activeTab === 'view-belanja' ? 'flex' : 'none';
       }
 
+      const safetyCapWidget = document.getElementById('safety-cap-widget');
+      if (safetyCapWidget) {
+        safetyCapWidget.style.display = 'block';
+      }
+
       if (window.App && typeof App.renderSafetyCap === 'function') {
         App.renderSafetyCap();
       }

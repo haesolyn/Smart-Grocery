@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" id="theme-color-meta" content="#090d16">
   <script>
-    (function() {
+    (function () {
       try {
         var THEMES = {
           'emerald': '#10b981',
@@ -29,7 +31,7 @@
         if (meta && THEMES[savedColor]) {
           meta.content = THEMES[savedColor];
         }
-      } catch (e) {}
+      } catch (e) { }
     })();
   </script>
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -55,12 +57,14 @@
   <!-- Main Stylesheet -->
   <link rel="stylesheet" href="css/app.css?v=10.6">
 </head>
+
 <body>
 
   <!-- BOOT SPLASH (Tampil singkat saat cek sesi akun tersimpan) -->
   <div id="app-boot-splash" class="app-boot-splash">
     <div class="boot-splash-card">
-      <img src="icons/app-logo.png?v=10.1" alt="Smart Grocery" class="boot-splash-logo" onerror="this.src='icons/icon.svg'">
+      <img src="icons/app-logo.png?v=10.1" alt="Smart Grocery" class="boot-splash-logo"
+        onerror="this.src='icons/icon.svg'">
       <div class="boot-splash-title">Smart Grocery</div>
       <div class="boot-splash-sub">
         <span class="spinner-inline" style="width: 14px; height: 14px;"></span>
@@ -75,7 +79,8 @@
   <div id="auth-screen" class="auth-screen" style="display: none;">
     <div class="auth-screen-topbar">
       <div class="header-brand">
-        <img src="icons/app-logo.png?v=10.1" alt="Smart Grocery Logo" class="header-logo" onerror="this.src='icons/icon.svg'">
+        <img src="icons/app-logo.png?v=10.1" alt="Smart Grocery Logo" class="header-logo"
+          onerror="this.src='icons/icon.svg'">
         <div class="header-title-wrap">
           <h1>Smart Grocery</h1>
           <div class="subtitle">
@@ -105,16 +110,21 @@
               </div>
             </div>
             <h2 class="auth-screen-title" id="auth-screen-title">Masuk ke Smart Grocery</h2>
-            <p class="auth-screen-subtitle" id="auth-screen-subtitle">Simpan &amp; sinkronkan troli belanja di Cloud.</p>
+            <p class="auth-screen-subtitle" id="auth-screen-subtitle">Simpan &amp; sinkronkan troli belanja di Cloud.
+            </p>
           </div>
 
           <!-- Metode 1: Masuk dengan Google -->
           <button type="button" class="btn-google-login" id="btn-google-login">
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+              <path fill="#4285F4"
+                d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+              <path fill="#34A853"
+                d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+              <path fill="#FBBC05"
+                d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
+              <path fill="#EA4335"
+                d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
             </svg>
             <span>Masuk dengan Google</span>
           </button>
@@ -130,7 +140,8 @@
               <label class="auth-label" for="auth-email-input">Alamat Email</label>
               <div class="auth-input-wrap">
                 <i data-lucide="mail" class="auth-input-icon"></i>
-                <input type="email" id="auth-email-input" class="auth-input" placeholder="contoh@gmail.com" autocomplete="email" required>
+                <input type="email" id="auth-email-input" class="auth-input" placeholder="contoh@gmail.com"
+                  autocomplete="email" required>
               </div>
             </div>
 
@@ -144,8 +155,10 @@
               </div>
               <div class="auth-input-wrap">
                 <i data-lucide="lock" class="auth-input-icon"></i>
-                <input type="password" id="auth-password-input" class="auth-input" placeholder="Masukkan kata sandi" autocomplete="current-password" required>
-                <button type="button" class="auth-toggle-pwd-btn" id="btn-toggle-pwd" title="Lihat kata sandi" aria-label="Toggle password">
+                <input type="password" id="auth-password-input" class="auth-input" placeholder="Masukkan kata sandi"
+                  autocomplete="current-password" required>
+                <button type="button" class="auth-toggle-pwd-btn" id="btn-toggle-pwd" title="Lihat kata sandi"
+                  aria-label="Toggle password">
                   <i data-lucide="eye" id="icon-pwd-eye" style="width: 15px; height: 15px;"></i>
                 </button>
               </div>
@@ -155,12 +168,15 @@
             <div class="auth-alert-box" id="auth-error-alert" style="display: none;">
               <div class="auth-alert-content">
                 <div class="auth-alert-title-row">
-                  <i data-lucide="alert-circle" id="auth-error-icon" style="width: 15px; height: 15px; flex-shrink: 0; margin-top: 1px;"></i>
+                  <i data-lucide="alert-circle" id="auth-error-icon"
+                    style="width: 15px; height: 15px; flex-shrink: 0; margin-top: 1px;"></i>
                   <span id="auth-error-text">Pesan error</span>
                 </div>
                 <div class="auth-alert-actions" id="auth-error-actions" style="display: none;">
-                  <button type="button" class="btn-alert-action" id="btn-alert-switch-mode" style="display: none;">Beralih ke Masuk</button>
-                  <button type="button" class="btn-alert-action" id="btn-alert-reset-pwd" style="display: none;">Reset Sandi via Email</button>
+                  <button type="button" class="btn-alert-action" id="btn-alert-switch-mode"
+                    style="display: none;">Beralih ke Masuk</button>
+                  <button type="button" class="btn-alert-action" id="btn-alert-reset-pwd" style="display: none;">Reset
+                    Sandi via Email</button>
                 </div>
               </div>
             </div>
@@ -198,10 +214,12 @@
             <div class="auth-verify-badge-icon">
               <i data-lucide="mail-check" style="width: 28px; height: 28px; color: var(--accent-primary);"></i>
             </div>
-            <div style="font-size: 17px; font-weight: 700; color: var(--text-main); margin-bottom: 4px;">Periksa Email Anda</div>
+            <div style="font-size: 17px; font-weight: 700; color: var(--text-main); margin-bottom: 4px;">Periksa Email
+              Anda</div>
             <div style="font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 14px;">
               Kata sandi benar. Kami telah mengirimkan tautan verifikasi resmi ke:
-              <div style="font-weight: 700; color: var(--accent-primary); margin-top: 4px; font-size: 14px;" id="auth-verify-target-email">user@email.com</div>
+              <div style="font-weight: 700; color: var(--accent-primary); margin-top: 4px; font-size: 14px;"
+                id="auth-verify-target-email">user@email.com</div>
             </div>
 
             <div class="auth-verify-instructions">
@@ -220,11 +238,13 @@
             </div>
 
             <div class="auth-alert-box state-info" id="auth-verify-status-box" style="margin-top: 12px; display: flex;">
-              <span class="spinner-inline" id="verify-spinner" style="border-top-color: var(--accent-primary); width: 14px; height: 14px; margin-top: 2px;"></span>
+              <span class="spinner-inline" id="verify-spinner"
+                style="border-top-color: var(--accent-primary); width: 14px; height: 14px; margin-top: 2px;"></span>
               <span id="auth-verify-status-text">Menunggu Anda mengklik tautan di email...</span>
             </div>
 
-            <button type="button" class="btn-primary" id="btn-check-verify-link" style="width: 100%; margin-top: 14px; height: 44px;">
+            <button type="button" class="btn-primary" id="btn-check-verify-link"
+              style="width: 100%; margin-top: 14px; height: 44px;">
               <i data-lucide="check-circle" style="width: 16px; height: 16px;"></i>
               <span id="btn-check-verify-text">Saya Sudah Klik Tautan di Email</span>
             </button>
@@ -257,7 +277,8 @@
     <!-- APP HEADER -->
     <header class="app-header">
       <div class="header-brand">
-        <img src="icons/app-logo.png?v=10.1" alt="Smart Grocery Logo" class="header-logo" id="header-app-logo" onerror="this.src='icons/icon.svg'">
+        <img src="icons/app-logo.png?v=10.1" alt="Smart Grocery Logo" class="header-logo" id="header-app-logo"
+          onerror="this.src='icons/icon.svg'">
         <div class="header-title-wrap">
           <h1>Smart Grocery</h1>
           <div class="subtitle">
@@ -286,25 +307,30 @@
 
       <div class="header-actions">
         <!-- User Account Button -->
-        <button type="button" class="icon-btn user-header-btn" id="btn-header-auth" title="Akun Pengguna" aria-label="User Account">
+        <button type="button" class="icon-btn user-header-btn" id="btn-header-auth" title="Akun Pengguna"
+          aria-label="User Account">
           <div class="user-avatar-wrap" id="header-user-avatar">
             <i data-lucide="user" style="width: 18px; height: 18px;"></i>
           </div>
         </button>
         <!-- Panduan Aplikasi Button -->
-        <button type="button" class="icon-btn" id="btn-open-guide-modal" title="Panduan Aplikasi" aria-label="Panduan Aplikasi">
+        <button type="button" class="icon-btn" id="btn-open-guide-modal" title="Panduan Aplikasi"
+          aria-label="Panduan Aplikasi">
           <i data-lucide="help-circle" style="width: 18px; height: 18px;"></i>
         </button>
         <!-- Theme Palette Switcher Button -->
-        <button type="button" class="icon-btn" id="btn-open-theme-modal" title="Pilihan Tema Warna" aria-label="Theme Color">
+        <button type="button" class="icon-btn" id="btn-open-theme-modal" title="Pilihan Tema Warna"
+          aria-label="Theme Color">
           <i data-lucide="palette" style="width: 18px; height: 18px;"></i>
         </button>
         <!-- Audio / Haptic Toggle Button -->
-        <button type="button" class="icon-btn active" id="btn-toggle-sound" title="Bunyi & Getaran" aria-label="Toggle Sound">
+        <button type="button" class="icon-btn active" id="btn-toggle-sound" title="Bunyi & Getaran"
+          aria-label="Toggle Sound">
           <i data-lucide="volume-2" id="sound-icon" style="width: 18px; height: 18px;"></i>
         </button>
         <!-- Refresh / Muat Ulang Aplikasi Button -->
-        <button type="button" class="icon-btn" id="btn-header-refresh" title="Muat Ulang Aplikasi" aria-label="Refresh Aplikasi" onclick="App.refreshApp()">
+        <button type="button" class="icon-btn" id="btn-header-refresh" title="Muat Ulang Aplikasi"
+          aria-label="Refresh Aplikasi" onclick="App.refreshApp()">
           <i data-lucide="refresh-cw" id="header-refresh-icon" style="width: 17px; height: 17px;"></i>
         </button>
       </div>
@@ -313,14 +339,16 @@
     <!-- F-05: BANNER PERINGATAN OVERBUDGET (Floating tanpa menggeser UI) -->
     <div class="overbudget-banner" id="overbudget-alert-banner" style="display: none;">
       <i data-lucide="alert-octagon" style="width: 18px; height: 18px; flex-shrink: 0;"></i>
-      <span style="flex: 1; min-width: 0;">Total belanja melebihi batas saldo dompet! Kurangi kuantitas atau batalkan barang sekunder.</span>
-      <button type="button" class="overbudget-close-btn" id="btn-dismiss-overbudget" aria-label="Tutup peringatan" title="Tutup peringatan">
+      <span style="flex: 1; min-width: 0;">Total belanja melebihi batas saldo dompet! Kurangi kuantitas atau batalkan
+        barang sekunder.</span>
+      <button type="button" class="overbudget-close-btn" id="btn-dismiss-overbudget" aria-label="Tutup peringatan"
+        title="Tutup peringatan">
         <i data-lucide="x" style="width: 15px; height: 15px;"></i>
       </button>
     </div>
 
     <!-- F-05: PENGENDALI ANGGARAN (SAFETY CAP) WIDGET STICKY -->
-    <div class="safety-cap-card state-safe" id="safety-cap-widget" style="display: none;">
+    <div class="safety-cap-card state-safe" id="safety-cap-widget">
       <div class="safety-row-top">
         <div class="safety-spent-group">
           <span class="safety-small-label">Total Belanja</span>
@@ -369,7 +397,8 @@
               <span>Isi Troli Belanja</span>
             </div>
             <div style="display: flex; gap: 8px; align-items: center;">
-              <button type="button" class="btn-clear-cart" id="btn-clear-all-cart" title="Kosongkan Seluruh Troli" onclick="App.openConfirmClearModal()" style="display: none;">
+              <button type="button" class="btn-clear-cart" id="btn-clear-all-cart" title="Kosongkan Seluruh Troli"
+                onclick="App.openConfirmClearModal()" style="display: none;">
                 <i data-lucide="trash-2" style="width: 12px; height: 12px;"></i>
                 <span>Kosongkan</span>
               </button>
@@ -399,11 +428,14 @@
                   </button>
                 </div>
                 <div class="session-custom-store" id="session-custom-store" style="display: none;">
-                  <input type="text" id="input-custom-store" class="session-custom-input" placeholder="Ketik nama toko baru..." maxlength="60" autocomplete="off">
-                  <button type="button" id="btn-save-custom-store" class="session-custom-btn save" title="Simpan lokasi" aria-label="Simpan lokasi baru">
+                  <input type="text" id="input-custom-store" class="session-custom-input"
+                    placeholder="Ketik nama toko baru..." maxlength="60" autocomplete="off">
+                  <button type="button" id="btn-save-custom-store" class="session-custom-btn save" title="Simpan lokasi"
+                    aria-label="Simpan lokasi baru">
                     <i data-lucide="check" style="width: 14px; height: 14px;"></i>
                   </button>
-                  <button type="button" id="btn-cancel-custom-store" class="session-custom-btn cancel" title="Batal" aria-label="Batal tambah lokasi">
+                  <button type="button" id="btn-cancel-custom-store" class="session-custom-btn cancel" title="Batal"
+                    aria-label="Batal tambah lokasi">
                     <i data-lucide="x" style="width: 14px; height: 14px;"></i>
                   </button>
                 </div>
@@ -461,7 +493,8 @@
           </div>
           <div class="pwa-banner-actions">
             <button type="button" class="pwa-install-btn" id="btn-pwa-install">Pasang</button>
-            <button type="button" class="pwa-dismiss-btn" id="btn-pwa-dismiss" title="Tutup" aria-label="Tutup banner pasang aplikasi">
+            <button type="button" class="pwa-dismiss-btn" id="btn-pwa-dismiss" title="Tutup"
+              aria-label="Tutup banner pasang aplikasi">
               <i data-lucide="x" style="width: 14px; height: 14px;"></i>
             </button>
           </div>
@@ -500,17 +533,21 @@
           <div class="anggaran-col-left">
             <!-- Budget Cap Setting Card -->
             <div class="budget-setting-card">
-              <label class="form-label" style="font-size: 14px; margin-bottom: 8px;">Batas Maksimal Uang (Safety Cap)</label>
+              <label class="form-label" style="font-size: 14px; margin-bottom: 8px;">Batas Maksimal Uang (Safety
+                Cap)</label>
               <div style="display: flex; gap: 8px; margin-bottom: 10px;">
-                <input type="number" class="form-input" id="input-budget-setting" inputmode="numeric" min="10000" max="1000000000" placeholder="Contoh: 350000" style="font-size: 18px; font-weight: 700;">
-                <button type="button" class="btn-primary" id="btn-save-budget-setting" style="width: 100px;">Simpan</button>
+                <input type="number" class="form-input" id="input-budget-setting" inputmode="numeric" min="10000"
+                  max="1000000000" placeholder="Contoh: 350000" style="font-size: 18px; font-weight: 700;">
+                <button type="button" class="btn-primary" id="btn-save-budget-setting"
+                  style="width: 100px;">Simpan</button>
               </div>
 
               <!-- Quick Budget Preset Chips -->
               <div class="quick-chips-row">
                 <button type="button" class="quick-chip" onclick="App.setBudgetPreset(100000)">Rp 100.000</button>
                 <button type="button" class="quick-chip" onclick="App.setBudgetPreset(150000)">Rp 150.000</button>
-                <button type="button" class="quick-chip active" onclick="App.setBudgetPreset(350000)">Rp 350.000</button>
+                <button type="button" class="quick-chip active" onclick="App.setBudgetPreset(350000)">Rp
+                  350.000</button>
                 <button type="button" class="quick-chip" onclick="App.setBudgetPreset(500000)">Rp 500.000</button>
               </div>
             </div>
@@ -531,7 +568,8 @@
 
             <!-- Data Backup & Restore -->
             <div class="history-card" style="margin-top: 10px;">
-              <span style="font-size: 13px; font-weight: 700; display: block; margin-bottom: 8px;">Cadangan Data Belanja</span>
+              <span style="font-size: 13px; font-weight: 700; display: block; margin-bottom: 8px;">Cadangan Data
+                Belanja</span>
               <div style="display: flex; gap: 8px;">
                 <button type="button" class="btn-small-outline" id="btn-export-data">
                   <i data-lucide="download" style="width: 14px; height: 14px;"></i>
@@ -553,7 +591,8 @@
                 <span style="font-size: 14px; font-weight: 800;">Katalog Acuan Bulan Lalu</span>
                 <span class="view-badge-pill" id="catalog-count-badge">15 Produk</span>
               </div>
-              <input type="text" class="catalog-search-bar" id="catalog-search-input" placeholder="Cari harga barang bulan lalu...">
+              <input type="text" class="catalog-search-bar" id="catalog-search-input"
+                placeholder="Cari harga barang bulan lalu...">
               <div id="catalog-list-container">
                 <!-- Dynamically populated -->
               </div>
@@ -565,7 +604,8 @@
     </main>
 
     <!-- FLOATING ACTION BUTTON (FAB): Tambah Barang Cepat Saat Mendorong Troli -->
-    <button type="button" class="fab-add-btn" id="fab-add-grocery" title="Tambah Barang Belanja" aria-label="Tambah Barang">
+    <button type="button" class="fab-add-btn" id="fab-add-grocery" title="Tambah Barang Belanja"
+      aria-label="Tambah Barang">
       <i data-lucide="plus"></i>
     </button>
 
@@ -615,7 +655,8 @@
           <!-- F-01: Nama Produk dengan Autocomplete -->
           <div class="form-group" style="position: relative;">
             <label class="form-label" for="input-item-name">Nama Produk / Barang *</label>
-            <input type="text" class="form-input" id="input-item-name" placeholder="Ketik nama produk (cth: Minyak Sania 2L)" autocomplete="off" required>
+            <input type="text" class="form-input" id="input-item-name"
+              placeholder="Ketik nama produk (cth: Minyak Sania 2L)" autocomplete="off" required>
             <div class="autocomplete-suggestions" id="item-name-suggestions"></div>
           </div>
 
@@ -646,7 +687,8 @@
               <label class="form-label">Jumlah / Qty</label>
               <div class="stepper-control modal-qty-stepper">
                 <button type="button" class="stepper-btn" id="modal-qty-minus">-</button>
-                <input type="number" id="input-item-qty" inputmode="numeric" value="1" min="0.1" max="9999" step="any" class="form-input">
+                <input type="number" id="input-item-qty" inputmode="numeric" value="1" min="0.1" max="9999" step="any"
+                  class="form-input">
                 <button type="button" class="stepper-btn" id="modal-qty-plus">+</button>
               </div>
             </div>
@@ -658,7 +700,8 @@
               <label class="form-label" for="input-item-price" style="margin-bottom: 0;">Harga Satuan (Rp) *</label>
               <span id="modal-benchmark-tag" style="font-size: 11px; color: var(--text-muted);"></span>
             </div>
-            <input type="number" class="form-input" id="input-item-price" inputmode="numeric" min="1" max="100000000" placeholder="Contoh: 32500" required style="font-size: 18px; font-weight: 800;">
+            <input type="number" class="form-input" id="input-item-price" inputmode="numeric" min="1" max="100000000"
+              placeholder="Contoh: 32500" required style="font-size: 18px; font-weight: 800;">
 
             <!-- Quick Price Add Chips (Ergonomis saat mendorong troli) -->
             <div class="quick-chips-row">
@@ -701,7 +744,8 @@
             </div>
 
             <!-- Custom Discount Input -->
-            <input type="text" class="form-input" id="input-item-discount" maxlength="40" placeholder="cth. 50% + 20% atau 25% atau Rp 5.000" style="height: 42px; font-size: 13px;">
+            <input type="text" class="form-input" id="input-item-discount" maxlength="40"
+              placeholder="cth. 50% + 20% atau 25% atau Rp 5.000" style="height: 42px; font-size: 13px;">
 
             <!-- Breakdown Perhitungan Matematis Diskon Bertingkat -->
             <div class="discount-breakdown-steps" id="discount-breakdown-box" style="display: none;">
@@ -710,10 +754,12 @@
           </div>
 
           <!-- Total Perhitungan Otomatis Preview -->
-          <div style="margin-top: 14px; padding: 10px 14px; background: rgba(0, 0, 0, 0.35); border-radius: var(--radius-md); display: flex; justify-content: space-between; align-items: baseline;">
+          <div
+            style="margin-top: 14px; padding: 10px 14px; background: rgba(0, 0, 0, 0.35); border-radius: var(--radius-md); display: flex; justify-content: space-between; align-items: baseline;">
             <span style="font-size: 12px; color: var(--text-muted);">Total Harga Item:</span>
             <div style="text-align: right;">
-              <span id="modal-calc-striked" style="font-size: 12px; color: var(--text-faint); text-decoration: line-through; display: none; margin-right: 6px;"></span>
+              <span id="modal-calc-striked"
+                style="font-size: 12px; color: var(--text-faint); text-decoration: line-through; display: none; margin-right: 6px;"></span>
               <strong id="modal-calc-final" style="font-size: 18px; color: var(--color-safe-light);">Rp 0</strong>
             </div>
           </div>
@@ -746,15 +792,19 @@
           </button>
         </div>
 
-        <div style="margin-bottom: 16px; text-align: center; padding: 14px; background: var(--color-safe-bg); border-radius: var(--radius-md); border: 1px solid var(--color-safe-border);">
+        <div
+          style="margin-bottom: 16px; text-align: center; padding: 14px; background: var(--color-safe-bg); border-radius: var(--radius-md); border: 1px solid var(--color-safe-border);">
           <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">Total Belanja Akhir:</div>
-          <div id="checkout-total-display" style="font-size: 26px; font-weight: 800; color: var(--color-safe-light);">Rp 0</div>
-          <div id="checkout-savings-display" style="font-size: 12px; color: var(--color-warn-light); font-weight: 600; margin-top: 4px;"></div>
+          <div id="checkout-total-display" style="font-size: 26px; font-weight: 800; color: var(--color-safe-light);">Rp
+            0</div>
+          <div id="checkout-savings-display"
+            style="font-size: 12px; color: var(--color-warn-light); font-weight: 600; margin-top: 4px;"></div>
         </div>
 
         <div class="form-group">
           <label class="form-label" for="checkout-store-name">Nama Supermarket / Swalayan</label>
-          <input type="text" class="form-input" id="checkout-store-name" value="Superindo Kaliurang" placeholder="Contoh: Superindo, Indomaret, Alfamidi">
+          <input type="text" class="form-input" id="checkout-store-name" value="Superindo Kaliurang"
+            placeholder="Contoh: Superindo, Indomaret, Alfamidi">
           <div class="quick-chips-row">
             <button type="button" class="quick-chip" onclick="App.setStoreChip('Superindo')">Superindo</button>
             <button type="button" class="quick-chip" onclick="App.setStoreChip('Indomaret Point')">Indomaret</button>
@@ -764,8 +814,10 @@
           </div>
         </div>
 
-        <div style="font-size: 12px; color: var(--text-muted); line-height: 1.4; margin-bottom: 16px; background: var(--bg-surface-elevated); padding: 10px; border-radius: var(--radius-sm);">
-          💡 <strong>Pencatatan Otomatis:</strong> Harga barang saat ini akan disimpan sebagai acuan komparasi belanja bulan berikutnya!
+        <div
+          style="font-size: 12px; color: var(--text-muted); line-height: 1.4; margin-bottom: 16px; background: var(--bg-surface-elevated); padding: 10px; border-radius: var(--radius-sm);">
+          💡 <strong>Pencatatan Otomatis:</strong> Harga barang saat ini akan disimpan sebagai acuan komparasi belanja
+          bulan berikutnya!
         </div>
 
         <div class="sheet-actions">
@@ -796,7 +848,8 @@
         <div id="price-detail-content" style="padding-bottom: 10px;">
           <!-- Rendered by JS -->
         </div>
-        <button type="button" class="btn-secondary" id="btn-dismiss-price-detail" style="width: 100%; margin-top: 10px;">Tutup</button>
+        <button type="button" class="btn-secondary" id="btn-dismiss-price-detail"
+          style="width: 100%; margin-top: 10px;">Tutup</button>
       </div>
     </div>
 
@@ -822,9 +875,11 @@
             <div class="auth-verify-badge-icon" style="margin-bottom: 12px;">
               <i data-lucide="user-plus" style="width: 24px; height: 24px; color: var(--accent-primary);"></i>
             </div>
-            <div style="font-size: 16px; font-weight: 700; color: var(--text-main); margin-bottom: 4px;">Mode Tamu (Offline)</div>
+            <div style="font-size: 16px; font-weight: 700; color: var(--text-main); margin-bottom: 4px;">Mode Tamu
+              (Offline)</div>
             <div style="font-size: 12px; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px;">
-              Troli Anda saat ini hanya tersimpan di browser perangkat ini. Masuk atau buat akun agar data tersimpan aman di Cloud Firestore.
+              Troli Anda saat ini hanya tersimpan di browser perangkat ini. Masuk atau buat akun agar data tersimpan
+              aman di Cloud Firestore.
             </div>
             <button type="button" class="btn-primary" id="btn-modal-go-login" style="width: 100%; height: 46px;">
               <i data-lucide="log-in" style="width: 17px; height: 17px;"></i>
@@ -859,418 +914,450 @@
 
   </div> <!-- /#mobile-frame -->
 
-    <!-- ===================================================================
+  <!-- ===================================================================
          MODAL BOTTOM SHEET: PILIHAN TEMA & WARNA TAMPILAN
          =================================================================== -->
-    <div class="modal-overlay" id="modal-theme">
-      <div class="bottom-sheet">
-        <div class="sheet-handle"></div>
-        <div class="sheet-header">
-          <div class="sheet-title">
-            <i data-lucide="palette" style="color: var(--accent-primary);"></i>
-            <span>Pilihan Tema Tampilan</span>
-          </div>
-          <button type="button" class="sheet-close-btn" id="btn-close-theme-modal">
-            <i data-lucide="x" style="width: 18px; height: 18px;"></i>
-          </button>
+  <div class="modal-overlay" id="modal-theme">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div class="sheet-title">
+          <i data-lucide="palette" style="color: var(--accent-primary);"></i>
+          <span>Pilihan Tema Tampilan</span>
         </div>
-
-        <!-- Mode Terang / Gelap -->
-        <div class="form-group" style="margin-bottom: 18px;">
-          <label class="form-label">Mode Pencahayaan</label>
-          <div class="theme-mode-switch">
-            <button type="button" class="theme-mode-btn active" data-mode="dark" id="btn-mode-dark">
-              <i data-lucide="moon" style="width: 16px; height: 16px;"></i>
-              <span>Mode Gelap (OLED)</span>
-            </button>
-            <button type="button" class="theme-mode-btn" data-mode="light" id="btn-mode-light">
-              <i data-lucide="sun" style="width: 16px; height: 16px;"></i>
-              <span>Mode Terang</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Pilihan Warna Aksen -->
-        <div class="form-group">
-          <label class="form-label">Warna Aksen Aplikasi</label>
-          <div class="theme-colors-grid">
-            <button type="button" class="theme-color-item active" data-theme="emerald">
-              <div class="theme-swatch" style="background: #10b981;"></div>
-              <div class="theme-info">
-                <span class="theme-name">Emerald Fresh</span>
-                <span class="theme-desc">Hijau Segar Pasar Modern</span>
-              </div>
-              <i data-lucide="check" class="theme-check" style="width: 18px; height: 18px;"></i>
-            </button>
-
-            <!-- Koleksi Tema Warna Pastel -->
-            <button type="button" class="theme-color-item" data-theme="pastel-mint">
-              <div class="theme-swatch" style="background: #34d399;"></div>
-              <div class="theme-info">
-                <span class="theme-name">Pastel Mint 🌿</span>
-                <span class="theme-desc">Hijau Daun Mint Lembut & Sejuk</span>
-              </div>
-              <i data-lucide="check" class="theme-check" style="width: 18px; height: 18px;"></i>
-            </button>
-
-            <button type="button" class="theme-color-item" data-theme="pastel-lilac">
-              <div class="theme-swatch" style="background: #c084fc;"></div>
-              <div class="theme-info">
-                <span class="theme-name">Pastel Lilac 🪻</span>
-                <span class="theme-desc">Ungu Lavender Estetik & Teduh</span>
-              </div>
-              <i data-lucide="check" class="theme-check" style="width: 18px; height: 18px;"></i>
-            </button>
-
-            <button type="button" class="theme-color-item" data-theme="pastel-peach">
-              <div class="theme-swatch" style="background: #fb923c;"></div>
-              <div class="theme-info">
-                <span class="theme-name">Pastel Peach 🍑</span>
-                <span class="theme-desc">Jingga Blewah Hangat & Lembut</span>
-              </div>
-              <i data-lucide="check" class="theme-check" style="width: 18px; height: 18px;"></i>
-            </button>
-
-            <button type="button" class="theme-color-item" data-theme="pastel-sky">
-              <div class="theme-swatch" style="background: #38bdf8;"></div>
-              <div class="theme-info">
-                <span class="theme-name">Pastel Sky ☁️</span>
-                <span class="theme-desc">Biru Awan Cerah & Tenang</span>
-              </div>
-              <i data-lucide="check" class="theme-check" style="width: 18px; height: 18px;"></i>
-            </button>
-
-            <button type="button" class="theme-color-item" data-theme="pastel-sakura">
-              <div class="theme-swatch" style="background: #f472b6;"></div>
-              <div class="theme-info">
-                <span class="theme-name">Pastel Sakura 🌸</span>
-                <span class="theme-desc">Merah Muda Manis & Estetik</span>
-              </div>
-              <i data-lucide="check" class="theme-check" style="width: 18px; height: 18px;"></i>
-            </button>
-
-            <button type="button" class="theme-color-item" data-theme="pastel-matcha">
-              <div class="theme-swatch" style="background: #a3e635;"></div>
-              <div class="theme-info">
-                <span class="theme-name">Pastel Matcha 🍵</span>
-                <span class="theme-desc">Hijau Teh Organik Segar</span>
-              </div>
-              <i data-lucide="check" class="theme-check" style="width: 18px; height: 18px;"></i>
-            </button>
-
-            <button type="button" class="theme-color-item" data-theme="pastel-butter">
-              <div class="theme-swatch" style="background: #facc15;"></div>
-              <div class="theme-info">
-                <span class="theme-name">Pastel Butter 🧈</span>
-                <span class="theme-desc">Kuning Mentega & Vanila Halus</span>
-              </div>
-              <i data-lucide="check" class="theme-check" style="width: 18px; height: 18px;"></i>
-            </button>
-
-            <!-- Koleksi Klasik -->
-            <button type="button" class="theme-color-item" data-theme="cyan">
-              <div class="theme-swatch" style="background: #06b6d4;"></div>
-              <div class="theme-info">
-                <span class="theme-name">Ocean Cyan</span>
-                <span class="theme-desc">Biru Samudra Dingin Futuristik</span>
-              </div>
-              <i data-lucide="check" class="theme-check" style="width: 18px; height: 18px;"></i>
-            </button>
-
-            <button type="button" class="theme-color-item" data-theme="violet">
-              <div class="theme-swatch" style="background: #8b5cf6;"></div>
-              <div class="theme-info">
-                <span class="theme-name">Amethyst Violet</span>
-                <span class="theme-desc">Ungu Mewah Estetik</span>
-              </div>
-              <i data-lucide="check" class="theme-check" style="width: 18px; height: 18px;"></i>
-            </button>
-
-            <button type="button" class="theme-color-item" data-theme="amber">
-              <div class="theme-swatch" style="background: #f59e0b;"></div>
-              <div class="theme-info">
-                <span class="theme-name">Sunset Amber</span>
-                <span class="theme-desc">Kuning Emas Hangat Nyaman</span>
-              </div>
-              <i data-lucide="check" class="theme-check" style="width: 18px; height: 18px;"></i>
-            </button>
-
-            <button type="button" class="theme-color-item" data-theme="rose">
-              <div class="theme-swatch" style="background: #f43f5e;"></div>
-              <div class="theme-info">
-                <span class="theme-name">Rose Berry</span>
-                <span class="theme-desc">Merah Delima Semangat</span>
-              </div>
-              <i data-lucide="check" class="theme-check" style="width: 18px; height: 18px;"></i>
-            </button>
-          </div>
-        </div>
-
-        <button type="button" class="btn-primary" id="btn-save-theme-modal" style="width: 100%; margin-top: 14px;">
-          <span>Selesai</span>
+        <button type="button" class="sheet-close-btn" id="btn-close-theme-modal">
+          <i data-lucide="x" style="width: 18px; height: 18px;"></i>
         </button>
       </div>
-    </div>
 
-    <!-- ===================================================================
+      <!-- Mode Terang / Gelap -->
+      <div class="form-group" style="margin-bottom: 18px;">
+        <label class="form-label">Mode Pencahayaan</label>
+        <div class="theme-mode-switch">
+          <button type="button" class="theme-mode-btn active" data-mode="dark" id="btn-mode-dark">
+            <i data-lucide="moon" style="width: 16px; height: 16px;"></i>
+            <span>Mode Gelap (OLED)</span>
+          </button>
+          <button type="button" class="theme-mode-btn" data-mode="light" id="btn-mode-light">
+            <i data-lucide="sun" style="width: 16px; height: 16px;"></i>
+            <span>Mode Terang</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Pilihan Warna Aksen -->
+      <div class="form-group">
+        <label class="form-label">Warna Aksen Aplikasi</label>
+        <div class="theme-colors-grid">
+          <button type="button" class="theme-color-item active" data-theme="emerald">
+            <div class="theme-swatch" style="background: #10b981;"></div>
+            <div class="theme-info">
+              <span class="theme-name">Emerald Fresh</span>
+              <span class="theme-desc">Hijau Segar Pasar Modern</span>
+            </div>
+            <i data-lucide="check" class="theme-check" style="width: 18px; height: 18px;"></i>
+          </button>
+
+          <!-- Koleksi Tema Warna Pastel -->
+          <button type="button" class="theme-color-item" data-theme="pastel-mint">
+            <div class="theme-swatch" style="background: #34d399;"></div>
+            <div class="theme-info">
+              <span class="theme-name">Pastel Mint 🌿</span>
+              <span class="theme-desc">Hijau Daun Mint Lembut & Sejuk</span>
+            </div>
+            <i data-lucide="check" class="theme-check" style="width: 18px; height: 18px;"></i>
+          </button>
+
+          <button type="button" class="theme-color-item" data-theme="pastel-lilac">
+            <div class="theme-swatch" style="background: #c084fc;"></div>
+            <div class="theme-info">
+              <span class="theme-name">Pastel Lilac 🪻</span>
+              <span class="theme-desc">Ungu Lavender Estetik & Teduh</span>
+            </div>
+            <i data-lucide="check" class="theme-check" style="width: 18px; height: 18px;"></i>
+          </button>
+
+          <button type="button" class="theme-color-item" data-theme="pastel-peach">
+            <div class="theme-swatch" style="background: #fb923c;"></div>
+            <div class="theme-info">
+              <span class="theme-name">Pastel Peach 🍑</span>
+              <span class="theme-desc">Jingga Blewah Hangat & Lembut</span>
+            </div>
+            <i data-lucide="check" class="theme-check" style="width: 18px; height: 18px;"></i>
+          </button>
+
+          <button type="button" class="theme-color-item" data-theme="pastel-sky">
+            <div class="theme-swatch" style="background: #38bdf8;"></div>
+            <div class="theme-info">
+              <span class="theme-name">Pastel Sky ☁️</span>
+              <span class="theme-desc">Biru Awan Cerah & Tenang</span>
+            </div>
+            <i data-lucide="check" class="theme-check" style="width: 18px; height: 18px;"></i>
+          </button>
+
+          <button type="button" class="theme-color-item" data-theme="pastel-sakura">
+            <div class="theme-swatch" style="background: #f472b6;"></div>
+            <div class="theme-info">
+              <span class="theme-name">Pastel Sakura 🌸</span>
+              <span class="theme-desc">Merah Muda Manis & Estetik</span>
+            </div>
+            <i data-lucide="check" class="theme-check" style="width: 18px; height: 18px;"></i>
+          </button>
+
+          <button type="button" class="theme-color-item" data-theme="pastel-matcha">
+            <div class="theme-swatch" style="background: #a3e635;"></div>
+            <div class="theme-info">
+              <span class="theme-name">Pastel Matcha 🍵</span>
+              <span class="theme-desc">Hijau Teh Organik Segar</span>
+            </div>
+            <i data-lucide="check" class="theme-check" style="width: 18px; height: 18px;"></i>
+          </button>
+
+          <button type="button" class="theme-color-item" data-theme="pastel-butter">
+            <div class="theme-swatch" style="background: #facc15;"></div>
+            <div class="theme-info">
+              <span class="theme-name">Pastel Butter 🧈</span>
+              <span class="theme-desc">Kuning Mentega & Vanila Halus</span>
+            </div>
+            <i data-lucide="check" class="theme-check" style="width: 18px; height: 18px;"></i>
+          </button>
+
+          <!-- Koleksi Klasik -->
+          <button type="button" class="theme-color-item" data-theme="cyan">
+            <div class="theme-swatch" style="background: #06b6d4;"></div>
+            <div class="theme-info">
+              <span class="theme-name">Ocean Cyan</span>
+              <span class="theme-desc">Biru Samudra Dingin Futuristik</span>
+            </div>
+            <i data-lucide="check" class="theme-check" style="width: 18px; height: 18px;"></i>
+          </button>
+
+          <button type="button" class="theme-color-item" data-theme="violet">
+            <div class="theme-swatch" style="background: #8b5cf6;"></div>
+            <div class="theme-info">
+              <span class="theme-name">Amethyst Violet</span>
+              <span class="theme-desc">Ungu Mewah Estetik</span>
+            </div>
+            <i data-lucide="check" class="theme-check" style="width: 18px; height: 18px;"></i>
+          </button>
+
+          <button type="button" class="theme-color-item" data-theme="amber">
+            <div class="theme-swatch" style="background: #f59e0b;"></div>
+            <div class="theme-info">
+              <span class="theme-name">Sunset Amber</span>
+              <span class="theme-desc">Kuning Emas Hangat Nyaman</span>
+            </div>
+            <i data-lucide="check" class="theme-check" style="width: 18px; height: 18px;"></i>
+          </button>
+
+          <button type="button" class="theme-color-item" data-theme="rose">
+            <div class="theme-swatch" style="background: #f43f5e;"></div>
+            <div class="theme-info">
+              <span class="theme-name">Rose Berry</span>
+              <span class="theme-desc">Merah Delima Semangat</span>
+            </div>
+            <i data-lucide="check" class="theme-check" style="width: 18px; height: 18px;"></i>
+          </button>
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary" id="btn-save-theme-modal" style="width: 100%; margin-top: 14px;">
+        <span>Selesai</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================
          MODAL BOTTOM SHEET: PANDUAN PENGGUNAAN APLIKASI
          (Tutorial Fitur SRS F-01 s/d F-06 & Tips Supermarket)
          =================================================================== -->
-    <div class="modal-overlay" id="modal-guide">
-      <div class="bottom-sheet guide-sheet">
-        <div class="sheet-handle"></div>
-        <div class="sheet-header">
-          <div class="sheet-title">
-            <i data-lucide="book-open" style="color: var(--accent-primary);"></i>
-            <span>Panduan Penggunaan Aplikasi</span>
-          </div>
-          <button type="button" class="sheet-close-btn" id="btn-close-guide" aria-label="Tutup Panduan">
-            <i data-lucide="x"></i>
+  <div class="modal-overlay" id="modal-guide">
+    <div class="bottom-sheet guide-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div class="sheet-title">
+          <i data-lucide="book-open" style="color: var(--accent-primary);"></i>
+          <span>Panduan Penggunaan Aplikasi</span>
+        </div>
+        <button type="button" class="sheet-close-btn" id="btn-close-guide" aria-label="Tutup Panduan">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <div class="guide-sheet-body">
+        <!-- Step Navigator Pills -->
+        <div class="guide-nav-pills" id="guide-nav-pills">
+          <button type="button" class="guide-pill-btn active" data-guide-tab="guide-troli">
+            <i data-lucide="shopping-cart"></i>
+            <span>1. Troli & Item</span>
+          </button>
+          <button type="button" class="guide-pill-btn" data-guide-tab="guide-diskon">
+            <i data-lucide="percent"></i>
+            <span>2. Diskon</span>
+          </button>
+          <button type="button" class="guide-pill-btn" data-guide-tab="guide-komparasi">
+            <i data-lucide="trending-up"></i>
+            <span>3. Komparasi</span>
+          </button>
+          <button type="button" class="guide-pill-btn" data-guide-tab="guide-anggaran">
+            <i data-lucide="shield-check"></i>
+            <span>4. Safety Cap</span>
+          </button>
+          <button type="button" class="guide-pill-btn" data-guide-tab="guide-cloud">
+            <i data-lucide="cloud"></i>
+            <span>5. Cloud & Akun</span>
           </button>
         </div>
 
-        <div class="guide-sheet-body">
-          <!-- Step Navigator Pills -->
-          <div class="guide-nav-pills" id="guide-nav-pills">
-            <button type="button" class="guide-pill-btn active" data-guide-tab="guide-troli">
-              <i data-lucide="shopping-cart"></i>
-              <span>1. Troli & Item</span>
-            </button>
-            <button type="button" class="guide-pill-btn" data-guide-tab="guide-diskon">
-              <i data-lucide="percent"></i>
-              <span>2. Diskon</span>
-            </button>
-            <button type="button" class="guide-pill-btn" data-guide-tab="guide-komparasi">
-              <i data-lucide="trending-up"></i>
-              <span>3. Komparasi</span>
-            </button>
-            <button type="button" class="guide-pill-btn" data-guide-tab="guide-anggaran">
-              <i data-lucide="shield-check"></i>
-              <span>4. Safety Cap</span>
-            </button>
-            <button type="button" class="guide-pill-btn" data-guide-tab="guide-cloud">
-              <i data-lucide="cloud"></i>
-              <span>5. Cloud & Akun</span>
-            </button>
-          </div>
-
-          <!-- Content Panels -->
-          <div class="guide-content-wrapper">
-            <!-- PANEL 1: Pencatatan Item & Kuantitas Otomatis (F-01 & F-02) -->
-            <div class="guide-tab-panel active" id="guide-troli">
-              <div class="guide-section-header">
-                <div class="guide-step-number">01</div>
-                <div>
-                  <h3 class="guide-panel-title">Pencatatan Item & Troli Ergonomis</h3>
-                  <div class="guide-panel-subtitle">Standar Checklist SRS F-01 & F-02</div>
-                </div>
-              </div>
-              <div class="guide-card">
-                <div class="guide-point-item">
-                  <div class="guide-point-bullet">🛒</div>
-                  <div>
-                    <strong>Tombol Cepat (+) Ergonomis Jempol</strong>
-                    <p>Tekan tombol bulat melayang (+) di pojok kanan bawah saat sedang mendorong troli dengan satu tangan untuk membuka formulir input barang.</p>
-                  </div>
-                </div>
-                <div class="guide-point-item">
-                  <div class="guide-point-bullet">🌾</div>
-                  <div>
-                    <strong>8 Kategori & Satuan Fleksibel</strong>
-                    <p>Tersedia 8 kategori barang lengkap (Bahan Pokok, Sayur & Buah, Daging & Seafood, Bumbu & Dapur, Susu & Telur, Makanan Ringan, Minuman, Kebersihan) dengan satuan kg, liter, pcs, dan pack.</p>
-                  </div>
-                </div>
-                <div class="guide-point-item">
-                  <div class="guide-point-bullet">⚡</div>
-                  <div>
-                    <strong>Kalkulasi Subtotal Realtime Otomatis</strong>
-                    <p>Cukup masukkan kuantitas dan harga satuan, total harga item langsung dihitung otomatis seketika tanpa perlu menekan tombol hitung.</p>
-                  </div>
-                </div>
-                <div class="guide-pro-tip">
-                  <i data-lucide="lightbulb" style="color: var(--accent-primary); width: 18px; height: 18px; flex-shrink: 0;"></i>
-                  <span><strong>Tips Praktis:</strong> Gunakan tombol stepper (+/-) langsung di daftar troli untuk mengubah kuantitas barang belanjaan tanpa perlu membuka modal lagi!</span>
-                </div>
+        <!-- Content Panels -->
+        <div class="guide-content-wrapper">
+          <!-- PANEL 1: Pencatatan Item & Kuantitas Otomatis (F-01 & F-02) -->
+          <div class="guide-tab-panel active" id="guide-troli">
+            <div class="guide-section-header">
+              <div class="guide-step-number">01</div>
+              <div>
+                <h3 class="guide-panel-title">Pencatatan Item & Troli Ergonomis</h3>
+                <div class="guide-panel-subtitle">Standar Checklist SRS F-01 & F-02</div>
               </div>
             </div>
-
-            <!-- PANEL 2: Kalkulator Diskon Bertingkat (F-03) -->
-            <div class="guide-tab-panel" id="guide-diskon">
-              <div class="guide-section-header">
-                <div class="guide-step-number">02</div>
+            <div class="guide-card">
+              <div class="guide-point-item">
+                <div class="guide-point-bullet">🛒</div>
                 <div>
-                  <h3 class="guide-panel-title">Kalkulator Diskon Bertingkat</h3>
-                  <div class="guide-panel-subtitle">Standar Checklist SRS F-03 (Compound Discount)</div>
+                  <strong>Tombol Cepat (+) Ergonomis Jempol</strong>
+                  <p>Tekan tombol bulat melayang (+) di pojok kanan bawah saat sedang mendorong troli dengan satu tangan
+                    untuk membuka formulir input barang.</p>
                 </div>
               </div>
-              <div class="guide-card">
-                <div class="guide-point-item">
-                  <div class="guide-point-bullet">🏷️</div>
-                  <div>
-                    <strong>Dukungan Promo Diskon Supermarket</strong>
-                    <p>Dukung diskon tunggal (misal 20%), diskon bertingkat (misal promo 50% + 20%), atau diskon nominal rupiah langsung.</p>
-                  </div>
-                </div>
-                <div class="guide-point-item">
-                  <div class="guide-point-bullet">🧮</div>
-                  <div>
-                    <strong>Perhitungan Compound yang Akurat</strong>
-                    <p>Diskon bertingkat dihitung berurutan, bukan dijumlahkan! Contoh harga Rp 100.000 diskon 50%+20%: pertama dipotong 50% (jadi Rp 50.000), lalu sisa dipotong 20% (hemat Rp 10.000), sehingga harga akhir tepat <strong>Rp 40.000</strong> (bukan Rp 30.000).</p>
-                  </div>
-                </div>
-                <div class="guide-pro-tip">
-                  <i data-lucide="sparkles" style="color: var(--accent-primary); width: 18px; height: 18px; flex-shrink: 0;"></i>
-                  <span><strong>Chips Cepat:</strong> Tersedia tombol instan diskon 10%, 20%, 25%, 30%, 50%, dan 50%+20% agar Anda tidak perlu mengetik manual.</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- PANEL 3: Komparator Harga Realtime vs Bulan Lalu (F-04) -->
-            <div class="guide-tab-panel" id="guide-komparasi">
-              <div class="guide-section-header">
-                <div class="guide-step-number">03</div>
+              <div class="guide-point-item">
+                <div class="guide-point-bullet">🌾</div>
                 <div>
-                  <h3 class="guide-panel-title">Komparator Harga Realtime</h3>
-                  <div class="guide-panel-subtitle">Standar Checklist SRS F-04 (Bulan Ini vs Bulan Lalu)</div>
+                  <strong>8 Kategori & Satuan Fleksibel</strong>
+                  <p>Tersedia 8 kategori barang lengkap (Bahan Pokok, Sayur & Buah, Daging & Seafood, Bumbu & Dapur,
+                    Susu & Telur, Makanan Ringan, Minuman, Kebersihan) dengan satuan kg, liter, pcs, dan pack.</p>
                 </div>
               </div>
-              <div class="guide-card">
-                <div class="guide-point-item">
-                  <div class="guide-point-bullet">🔺</div>
-                  <div>
-                    <strong style="color: var(--color-danger-light);">Indikator Merah (↑ Naik)</strong>
-                    <p>Menandakan harga produk saat ini lebih mahal dibanding harga acuan belanja bulan lalu. Periksa kembali apakah perlu mencari alternatif merk lain.</p>
-                  </div>
-                </div>
-                <div class="guide-point-item">
-                  <div class="guide-point-bullet">🟢</div>
-                  <div>
-                    <strong style="color: var(--color-safe-light);">Indikator Hijau (↓ Turun)</strong>
-                    <p>Menandakan harga sedang turun atau terdapat promo khusus yang lebih hemat dari belanjaan sebelumnya.</p>
-                  </div>
-                </div>
-                <div class="guide-point-item">
-                  <div class="guide-point-bullet">➖</div>
-                  <div>
-                    <strong style="color: var(--text-muted);">Indikator Stabil (=)</strong>
-                    <p>Harga barang sama persis dengan transaksi bulan sebelumnya.</p>
-                  </div>
-                </div>
-                <div class="guide-pro-tip">
-                  <i data-lucide="info" style="color: var(--accent-primary); width: 18px; height: 18px; flex-shrink: 0;"></i>
-                  <span><strong>Detail Komparasi:</strong> Ketuk pill perbandingan harga pada kartu barang untuk melihat persentase selisih harga dan nominal hemat/ruginya.</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- PANEL 4: Pengendali Anggaran / Safety Cap (F-05) -->
-            <div class="guide-tab-panel" id="guide-anggaran">
-              <div class="guide-section-header">
-                <div class="guide-step-number">04</div>
+              <div class="guide-point-item">
+                <div class="guide-point-bullet">⚡</div>
                 <div>
-                  <h3 class="guide-panel-title">Pengendali Batas Anggaran (Safety Cap)</h3>
-                  <div class="guide-panel-subtitle">Standar Checklist SRS F-05 (Proteksi Saldo Dompet)</div>
+                  <strong>Kalkulasi Subtotal Realtime Otomatis</strong>
+                  <p>Cukup masukkan kuantitas dan harga satuan, total harga item langsung dihitung otomatis seketika
+                    tanpa perlu menekan tombol hitung.</p>
                 </div>
               </div>
-              <div class="guide-card">
-                <div class="guide-point-item">
-                  <div class="guide-point-bullet">🛡️</div>
-                  <div>
-                    <strong style="color: var(--color-safe-light);">Kartu Hijau: Status Aman (&lt; 80%)</strong>
-                    <p>Total belanjaan Anda masih di bawah 80% dari batas maksimal dompet. Silakan belanja dengan nyaman.</p>
-                  </div>
-                </div>
-                <div class="guide-point-item">
-                  <div class="guide-point-bullet">⚠️</div>
-                  <div>
-                    <strong style="color: var(--color-warn-light);">Kartu Kuning: Status Waspada (80% - 100%)</strong>
-                    <p>Belanjaan mendekati batas kritis dompet. Saatnya mengecek kembali barang-barang sekunder di troli.</p>
-                  </div>
-                </div>
-                <div class="guide-point-item">
-                  <div class="guide-point-bullet">🚨</div>
-                  <div>
-                    <strong style="color: var(--color-danger-light);">Kartu Merah Berdenyut: Bahaya Overbudget (&gt; 100%)</strong>
-                    <p>Belanja melebihi saldo dompet! Kartu berdenyut merah tegas, banner peringatan muncul, dan ponsel memicu getaran haptik audio peringatan.</p>
-                  </div>
-                </div>
-                <div class="guide-pro-tip">
-                  <i data-lucide="sliders" style="color: var(--accent-primary); width: 18px; height: 18px; flex-shrink: 0;"></i>
-                  <span><strong>Atur Limit:</strong> Ketuk tombol limit di kartu atas untuk mengubah nominal batas dompet (misal Rp 350.000 atau Rp 500.000) kapan saja.</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- PANEL 5: Cloud Sync, Riwayat & Export (F-06) -->
-            <div class="guide-tab-panel" id="guide-cloud">
-              <div class="guide-section-header">
-                <div class="guide-step-number">05</div>
-                <div>
-                  <h3 class="guide-panel-title">Cloud Firestore & Riwayat Belanja</h3>
-                  <div class="guide-panel-subtitle">Standar Checklist SRS F-06 & Multi-Device Sync</div>
-                </div>
-              </div>
-              <div class="guide-card">
-                <div class="guide-point-item">
-                  <div class="guide-point-bullet">☁️</div>
-                  <div>
-                    <strong>Sinkronisasi Realtime Google & Email</strong>
-                    <p>Masuk dengan Google Sign-In atau Email untuk mengamankan data troli Anda ke Cloud Firestore secara instan.</p>
-                  </div>
-                </div>
-                <div class="guide-point-item">
-                  <div class="guide-point-bullet">🧾</div>
-                  <div>
-                    <strong>Selesai Belanja (Checkout Transaksi)</strong>
-                    <p>Tekan tombol "Selesai Belanja & Simpan Riwayat" di kasir. Riwayat belanja akan tercatat dan harga barang otomatis memperbarui database acuan belanja bulan depan.</p>
-                  </div>
-                </div>
-                <div class="guide-point-item">
-                  <div class="guide-point-bullet">📁</div>
-                  <div>
-                    <strong>Cadangan Data Export & Import JSON</strong>
-                    <p>Anda dapat mengunduh salinan berkas JSON atau memulihkannya sewaktu-waktu di tab Anggaran.</p>
-                  </div>
-                </div>
-                <div class="guide-pro-tip">
-                  <i data-lucide="check-circle-2" style="color: var(--accent-primary); width: 18px; height: 18px; flex-shrink: 0;"></i>
-                  <span><strong>Salin Troli:</strong> Pada riwayat bulan lalu, terdapat tombol "Salin Troli" untuk menduplikasi daftar belanjaan rutin tanpa mengetik ulang!</span>
-                </div>
+              <div class="guide-pro-tip">
+                <i data-lucide="lightbulb"
+                  style="color: var(--accent-primary); width: 18px; height: 18px; flex-shrink: 0;"></i>
+                <span><strong>Tips Praktis:</strong> Gunakan tombol stepper (+/-) langsung di daftar troli untuk
+                  mengubah kuantitas barang belanjaan tanpa perlu membuka modal lagi!</span>
               </div>
             </div>
           </div>
 
-          <!-- Bottom CTA Action -->
-          <button type="button" class="btn-primary" id="btn-guide-start" style="width: 100%; margin-top: 16px; padding: 14px; font-weight: 800;">
-            <i data-lucide="shopping-bag" style="width: 18px; height: 18px;"></i>
-            <span>Siap, Mulai Belanja Sekarang!</span>
-          </button>
-        </div>
-      </div>
-    </div>
+          <!-- PANEL 2: Kalkulator Diskon Bertingkat (F-03) -->
+          <div class="guide-tab-panel" id="guide-diskon">
+            <div class="guide-section-header">
+              <div class="guide-step-number">02</div>
+              <div>
+                <h3 class="guide-panel-title">Kalkulator Diskon Bertingkat</h3>
+                <div class="guide-panel-subtitle">Standar Checklist SRS F-03 (Compound Discount)</div>
+              </div>
+            </div>
+            <div class="guide-card">
+              <div class="guide-point-item">
+                <div class="guide-point-bullet">🏷️</div>
+                <div>
+                  <strong>Dukungan Promo Diskon Supermarket</strong>
+                  <p>Dukung diskon tunggal (misal 20%), diskon bertingkat (misal promo 50% + 20%), atau diskon nominal
+                    rupiah langsung.</p>
+                </div>
+              </div>
+              <div class="guide-point-item">
+                <div class="guide-point-bullet">🧮</div>
+                <div>
+                  <strong>Perhitungan Compound yang Akurat</strong>
+                  <p>Diskon bertingkat dihitung berurutan, bukan dijumlahkan! Contoh harga Rp 100.000 diskon 50%+20%:
+                    pertama dipotong 50% (jadi Rp 50.000), lalu sisa dipotong 20% (hemat Rp 10.000), sehingga harga
+                    akhir tepat <strong>Rp 40.000</strong> (bukan Rp 30.000).</p>
+                </div>
+              </div>
+              <div class="guide-pro-tip">
+                <i data-lucide="sparkles"
+                  style="color: var(--accent-primary); width: 18px; height: 18px; flex-shrink: 0;"></i>
+                <span><strong>Chips Cepat:</strong> Tersedia tombol instan diskon 10%, 20%, 25%, 30%, 50%, dan 50%+20%
+                  agar Anda tidak perlu mengetik manual.</span>
+              </div>
+            </div>
+          </div>
 
-    <!-- Modal Konfirmasi Pop-up In-App (SRS F-06A & UX) -->
-    <div class="modal-overlay" id="modal-confirm-clear">
-      <div class="confirm-dialog-card">
-        <div class="confirm-dialog-icon" id="confirm-modal-icon-wrap">
-          <i data-lucide="trash-2" id="confirm-modal-icon" style="width: 24px; height: 24px;"></i>
-        </div>
-        <h3 id="confirm-modal-title" style="font-size: 16px; font-weight: 700; margin-bottom: 6px; color: var(--text-main);">Kosongkan Troli Belanja?</h3>
-        <p id="confirm-modal-message" style="font-size: 12px; color: var(--text-muted); margin-bottom: 18px; line-height: 1.5;">Seluruh daftar barang yang ada di troli saat ini akan dihapus permanen. Aksi ini tidak dapat dibatalkan.</p>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-          <button type="button" class="btn-secondary" id="btn-confirm-cancel" onclick="App.closeConfirmClearModal()">Batal</button>
-          <button type="button" class="btn-primary" id="btn-confirm-proceed" style="background: var(--color-danger); border-color: var(--color-danger);" onclick="App.executeConfirmAction()">Ya, Kosongkan</button>
-        </div>
-      </div>
-    </div>
+          <!-- PANEL 3: Komparator Harga Realtime vs Bulan Lalu (F-04) -->
+          <div class="guide-tab-panel" id="guide-komparasi">
+            <div class="guide-section-header">
+              <div class="guide-step-number">03</div>
+              <div>
+                <h3 class="guide-panel-title">Komparator Harga Realtime</h3>
+                <div class="guide-panel-subtitle">Standar Checklist SRS F-04 (Bulan Ini vs Bulan Lalu)</div>
+              </div>
+            </div>
+            <div class="guide-card">
+              <div class="guide-point-item">
+                <div class="guide-point-bullet">🔺</div>
+                <div>
+                  <strong style="color: var(--color-danger-light);">Indikator Merah (↑ Naik)</strong>
+                  <p>Menandakan harga produk saat ini lebih mahal dibanding harga acuan belanja bulan lalu. Periksa
+                    kembali apakah perlu mencari alternatif merk lain.</p>
+                </div>
+              </div>
+              <div class="guide-point-item">
+                <div class="guide-point-bullet">🟢</div>
+                <div>
+                  <strong style="color: var(--color-safe-light);">Indikator Hijau (↓ Turun)</strong>
+                  <p>Menandakan harga sedang turun atau terdapat promo khusus yang lebih hemat dari belanjaan
+                    sebelumnya.</p>
+                </div>
+              </div>
+              <div class="guide-point-item">
+                <div class="guide-point-bullet">➖</div>
+                <div>
+                  <strong style="color: var(--text-muted);">Indikator Stabil (=)</strong>
+                  <p>Harga barang sama persis dengan transaksi bulan sebelumnya.</p>
+                </div>
+              </div>
+              <div class="guide-pro-tip">
+                <i data-lucide="info"
+                  style="color: var(--accent-primary); width: 18px; height: 18px; flex-shrink: 0;"></i>
+                <span><strong>Detail Komparasi:</strong> Ketuk pill perbandingan harga pada kartu barang untuk melihat
+                  persentase selisih harga dan nominal hemat/ruginya.</span>
+              </div>
+            </div>
+          </div>
 
-    <!-- TOAST NOTIFICATION CONTAINER (Themed Notification) -->
-    <div class="toast-notice" id="toast-notice">
-      <div class="toast-icon-wrap" id="toast-icon-wrap">
-        <i data-lucide="check" id="toast-icon" style="width: 14px; height: 14px;"></i>
+          <!-- PANEL 4: Pengendali Anggaran / Safety Cap (F-05) -->
+          <div class="guide-tab-panel" id="guide-anggaran">
+            <div class="guide-section-header">
+              <div class="guide-step-number">04</div>
+              <div>
+                <h3 class="guide-panel-title">Pengendali Batas Anggaran (Safety Cap)</h3>
+                <div class="guide-panel-subtitle">Standar Checklist SRS F-05 (Proteksi Saldo Dompet)</div>
+              </div>
+            </div>
+            <div class="guide-card">
+              <div class="guide-point-item">
+                <div class="guide-point-bullet">🛡️</div>
+                <div>
+                  <strong style="color: var(--color-safe-light);">Kartu Hijau: Status Aman (&lt; 80%)</strong>
+                  <p>Total belanjaan Anda masih di bawah 80% dari batas maksimal dompet. Silakan belanja dengan nyaman.
+                  </p>
+                </div>
+              </div>
+              <div class="guide-point-item">
+                <div class="guide-point-bullet">⚠️</div>
+                <div>
+                  <strong style="color: var(--color-warn-light);">Kartu Kuning: Status Waspada (80% - 100%)</strong>
+                  <p>Belanjaan mendekati batas kritis dompet. Saatnya mengecek kembali barang-barang sekunder di troli.
+                  </p>
+                </div>
+              </div>
+              <div class="guide-point-item">
+                <div class="guide-point-bullet">🚨</div>
+                <div>
+                  <strong style="color: var(--color-danger-light);">Kartu Merah Berdenyut: Bahaya Overbudget (&gt;
+                    100%)</strong>
+                  <p>Belanja melebihi saldo dompet! Kartu berdenyut merah tegas, banner peringatan muncul, dan ponsel
+                    memicu getaran haptik audio peringatan.</p>
+                </div>
+              </div>
+              <div class="guide-pro-tip">
+                <i data-lucide="sliders"
+                  style="color: var(--accent-primary); width: 18px; height: 18px; flex-shrink: 0;"></i>
+                <span><strong>Atur Limit:</strong> Ketuk tombol limit di kartu atas untuk mengubah nominal batas dompet
+                  (misal Rp 350.000 atau Rp 500.000) kapan saja.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- PANEL 5: Cloud Sync, Riwayat & Export (F-06) -->
+          <div class="guide-tab-panel" id="guide-cloud">
+            <div class="guide-section-header">
+              <div class="guide-step-number">05</div>
+              <div>
+                <h3 class="guide-panel-title">Cloud Firestore & Riwayat Belanja</h3>
+                <div class="guide-panel-subtitle">Standar Checklist SRS F-06 & Multi-Device Sync</div>
+              </div>
+            </div>
+            <div class="guide-card">
+              <div class="guide-point-item">
+                <div class="guide-point-bullet">☁️</div>
+                <div>
+                  <strong>Sinkronisasi Realtime Google & Email</strong>
+                  <p>Masuk dengan Google Sign-In atau Email untuk mengamankan data troli Anda ke Cloud Firestore secara
+                    instan.</p>
+                </div>
+              </div>
+              <div class="guide-point-item">
+                <div class="guide-point-bullet">🧾</div>
+                <div>
+                  <strong>Selesai Belanja (Checkout Transaksi)</strong>
+                  <p>Tekan tombol "Selesai Belanja & Simpan Riwayat" di kasir. Riwayat belanja akan tercatat dan harga
+                    barang otomatis memperbarui database acuan belanja bulan depan.</p>
+                </div>
+              </div>
+              <div class="guide-point-item">
+                <div class="guide-point-bullet">📁</div>
+                <div>
+                  <strong>Cadangan Data Export & Import JSON</strong>
+                  <p>Anda dapat mengunduh salinan berkas JSON atau memulihkannya sewaktu-waktu di tab Anggaran.</p>
+                </div>
+              </div>
+              <div class="guide-pro-tip">
+                <i data-lucide="check-circle-2"
+                  style="color: var(--accent-primary); width: 18px; height: 18px; flex-shrink: 0;"></i>
+                <span><strong>Salin Troli:</strong> Pada riwayat bulan lalu, terdapat tombol "Salin Troli" untuk
+                  menduplikasi daftar belanjaan rutin tanpa mengetik ulang!</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom CTA Action -->
+        <button type="button" class="btn-primary" id="btn-guide-start"
+          style="width: 100%; margin-top: 16px; padding: 14px; font-weight: 800;">
+          <i data-lucide="shopping-bag" style="width: 18px; height: 18px;"></i>
+          <span>Siap, Mulai Belanja Sekarang!</span>
+        </button>
       </div>
-      <span id="toast-text">Pemberitahuan</span>
     </div>
+  </div>
+
+  <!-- Modal Konfirmasi Pop-up In-App (SRS F-06A & UX) -->
+  <div class="modal-overlay" id="modal-confirm-clear">
+    <div class="confirm-dialog-card">
+      <div class="confirm-dialog-icon" id="confirm-modal-icon-wrap">
+        <i data-lucide="trash-2" id="confirm-modal-icon" style="width: 24px; height: 24px;"></i>
+      </div>
+      <h3 id="confirm-modal-title"
+        style="font-size: 16px; font-weight: 700; margin-bottom: 6px; color: var(--text-main);">Kosongkan Troli Belanja?
+      </h3>
+      <p id="confirm-modal-message"
+        style="font-size: 12px; color: var(--text-muted); margin-bottom: 18px; line-height: 1.5;">Seluruh daftar barang
+        yang ada di troli saat ini akan dihapus permanen. Aksi ini tidak dapat dibatalkan.</p>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <button type="button" class="btn-secondary" id="btn-confirm-cancel"
+          onclick="App.closeConfirmClearModal()">Batal</button>
+        <button type="button" class="btn-primary" id="btn-confirm-proceed"
+          style="background: var(--color-danger); border-color: var(--color-danger);"
+          onclick="App.executeConfirmAction()">Ya, Kosongkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER (Themed Notification) -->
+  <div class="toast-notice" id="toast-notice">
+    <div class="toast-icon-wrap" id="toast-icon-wrap">
+      <i data-lucide="check" id="toast-icon" style="width: 14px; height: 14px;"></i>
+    </div>
+    <span id="toast-text">Pemberitahuan</span>
+  </div>
 
   <!-- Firebase App, Auth & Cloud Firestore (Compat SDK) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
@@ -1285,7 +1372,8 @@
   <script src="js/budget.js?v=10.1"></script>
   <script src="js/history.js?v=10.1"></script>
   <script src="js/pwa.js?v=10.1"></script>
-  <script src="js/auth.js?v=10.2"></script>
-  <script src="js/app.js?v=10.6"></script>
+  <script src="js/auth.js?v=10.7"></script>
+  <script src="js/app.js?v=10.7"></script>
 </body>
+
 </html>
