@@ -55,7 +55,7 @@
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <!-- Main Stylesheet -->
-  <link rel="stylesheet" href="css/app.css?v=10.14">
+  <link rel="stylesheet" href="css/app.css?v=10.13">
 </head>
 
 <body>
@@ -907,47 +907,6 @@
                 </div>
               </div>
             </div>
-            <!-- Sinkronisasi Realtime Antar Akun Gmail (Persisten, Tidak Bergantung URL Session) -->
-            <div class="shared-sync-card" id="shared-sync-card">
-              <div class="shared-sync-header">
-                <div class="shared-sync-title">
-                  <i data-lucide="users" style="width: 14px; height: 14px; color: var(--accent-primary);"></i>
-                  <span>Sinkron Antar Akun Gmail</span>
-                </div>
-                <span class="shared-sync-badge" id="shared-sync-status-badge">Mode Pribadi</span>
-              </div>
-              <p class="shared-sync-desc">
-                Tautkan alamat Gmail lain agar keranjang, lokasi, anggaran, dan riwayat sinkron realtime otomatis di semua perangkat tanpa link sesi.
-              </p>
-
-              <div class="shared-sync-active-box" id="shared-sync-active-box" style="display: none;">
-                <div class="shared-sync-code-row">
-                  <span>Kode Grup: <strong id="shared-sync-room-code">-</strong></span>
-                  <button type="button" class="shared-mini-btn" id="btn-copy-room-code" title="Salin kode grup">
-                    <i data-lucide="copy" style="width: 12px; height: 12px;"></i>
-                    <span>Salin</span>
-                  </button>
-                </div>
-                <div class="shared-sync-members" id="shared-sync-members"></div>
-                <button type="button" class="btn-unlink-room" id="btn-unlink-shared-room">
-                  <i data-lucide="unlink" style="width: 13px; height: 13px;"></i>
-                  <span>Putuskan Tautan (Kembali ke Pribadi)</span>
-                </button>
-              </div>
-
-              <div class="shared-sync-input-row">
-                <input type="email" class="form-input" id="input-link-gmail"
-                  placeholder="Email Gmail lain (cth: teman@gmail.com)" autocomplete="off">
-                <button type="button" class="shared-action-btn" id="btn-link-gmail">Hubungkan</button>
-              </div>
-
-              <div class="shared-sync-input-row" style="margin-top: 8px;">
-                <input type="text" class="form-input" id="input-join-room-code"
-                  placeholder="Atau kode grup (cth: SG-7K3M9P)" maxlength="16" autocomplete="off">
-                <button type="button" class="shared-action-btn secondary" id="btn-join-room-code">Gabung</button>
-              </div>
-            </div>
-
             <button type="button" class="btn-logout" id="btn-logout" style="margin-top: 14px;">
               <i data-lucide="log-out" style="width: 15px; height: 15px;"></i>
               <span>Keluar (Logout)</span>
@@ -1450,7 +1409,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
-  <script src="js/firebase-config.js?v=10.8"></script>
+  <script src="js/firebase-config.js?v=10.7"></script>
 
   <!-- Application Logic Scripts -->
   <script src="js/sound.js?v=10.1"></script>
@@ -1460,7 +1419,7 @@
   <script src="js/history.js?v=10.4"></script>
   <script src="js/pwa.js?v=10.10"></script>
   <script src="js/auth.js?v=10.7"></script>
-  <script src="js/app.js?v=10.15"></script>
+  <script src="js/app.js?v=10.14"></script>
 </body>
 
 </html>

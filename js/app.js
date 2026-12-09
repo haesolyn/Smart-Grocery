@@ -374,12 +374,8 @@ const App = {
 
   openCloudSyncModal() {
     const modal = document.getElementById('modal-cloud-sync');
-    if (window.FirebaseSync && typeof FirebaseSync.updateSharedAccountUI === 'function') {
-      FirebaseSync.updateSharedAccountUI();
-    }
     if (modal) {
       modal.classList.add('active');
-      this.initLucideIcons();
       SoundEngine.playTick();
     }
   },
@@ -692,88 +688,6 @@ const App = {
     const btnCloseCloud = document.getElementById('btn-close-cloud-sync');
 
     if (btnCloseCloud) btnCloseCloud.addEventListener('click', () => this.closeCloudSyncModal());
-
-    // 14B. Sinkronisasi Lintas Akun Gmail (Persisten, Tanpa URL ?session=)
-    const inputLinkGmail = document.getElementById('input-link-gmail');
-    const btnLinkGmail = document.getElementById('btn-link-gmail');
-    const inputJoinRoom = document.getElementById('input-join-room-code');
-    const btnJoinRoom = document.getElementById('btn-join-room-code');
-    const btnCopyRoomCode = document.getElementById('btn-copy-room-code');
-    const btnUnlinkRoom = document.getElementById('btn-unlink-shared-room');
-
-    const handleLinkGmail = async () => {
-      if (!window.FirebaseSync || typeof FirebaseSync.linkGmailAccount !== 'function') return;
-      const email = inputLinkGmail ? inputLinkGmail.value.trim() : '';
-      try {
-        if (btnLinkGmail) btnLinkGmail.disabled = true;
-        const res = await FirebaseSync.linkGmailAccount(email);
-        if (inputLinkGmail) inputLinkGmail.value = '';
-        if (window.SoundEngine) SoundEngine.playSuccessChime();
-        this.showToast(`🔗 Terhubung dengan <strong>${res.targetEmail}</strong> (${res.roomId})`);
-        this.initLucideIcons();
-      } catch (err) {
-        this.showToast(err.message || 'Gagal menautkan akun Gmail', 'error');
-      } finally {
-        if (btnLinkGmail) btnLinkGmail.disabled = false;
-      }
-    };
-
-    const handleJoinRoom = async () => {
-      if (!window.FirebaseSync || typeof FirebaseSync.joinSharedRoom !== 'function') return;
-      const code = inputJoinRoom ? inputJoinRoom.value.trim() : '';
-      try {
-        if (btnJoinRoom) btnJoinRoom.disabled = true;
-        const res = await FirebaseSync.joinSharedRoom(code);
-        if (inputJoinRoom) inputJoinRoom.value = '';
-        if (window.SoundEngine) SoundEngine.playSuccessChime();
-        this.showToast(`🔗 Bergabung ke grup sinkronisasi <strong>${res.roomId}</strong>`);
-        this.initLucideIcons();
-      } catch (err) {
-        this.showToast(err.message || 'Gagal bergabung ke grup sinkronisasi', 'error');
-      } finally {
-        if (btnJoinRoom) btnJoinRoom.disabled = false;
-      }
-    };
-
-    if (btnLinkGmail) btnLinkGmail.addEventListener('click', handleLinkGmail);
-    if (inputLinkGmail) {
-      inputLinkGmail.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          handleLinkGmail();
-        }
-      });
-    }
-    if (btnJoinRoom) btnJoinRoom.addEventListener('click', handleJoinRoom);
-    if (inputJoinRoom) {
-      inputJoinRoom.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          handleJoinRoom();
-        }
-      });
-    }
-    if (btnCopyRoomCode) {
-      btnCopyRoomCode.addEventListener('click', async () => {
-        const code = window.FirebaseSync && FirebaseSync.activeSharedRoomId;
-        if (!code) return;
-        try {
-          await navigator.clipboard.writeText(code);
-          this.showToast(`Kode grup <strong>${code}</strong> disalin!`);
-        } catch (e) {
-          this.showToast(`Kode grup: <strong>${code}</strong>`);
-        }
-      });
-    }
-    if (btnUnlinkRoom) {
-      btnUnlinkRoom.addEventListener('click', async () => {
-        if (!window.FirebaseSync || typeof FirebaseSync.unlinkSharedRoom !== 'function') return;
-        await FirebaseSync.unlinkSharedRoom();
-        if (window.SoundEngine) SoundEngine.playTick();
-        this.showToast('Tautan diputus. Kembali ke akun pribadi.');
-        this.initLucideIcons();
-      });
-    }
 
     // Tutup modal cloud sync saat ketuk overlay di luar
     const modalCloudOverlay = document.getElementById('modal-cloud-sync');
