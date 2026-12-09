@@ -2750,6 +2750,71 @@ body {
   gap: 6px;
 }
 
+.checkout-store-input-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.checkout-store-input-row .form-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.checkout-add-store-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-safe-border);
+  background: var(--color-safe-bg);
+  color: var(--color-safe-light);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.15s ease;
+}
+
+.checkout-add-store-btn:hover,
+.checkout-add-store-btn:active {
+  filter: brightness(1.1);
+}
+
+.checkout-add-store-btn:active {
+  transform: scale(0.97);
+}
+
+.quick-chip.checkout-store-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.checkout-chip-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgba(239, 68, 68, 0.22);
+  color: var(--color-danger-light);
+  font-size: 11px;
+  line-height: 1;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.checkout-chip-remove:hover,
+.checkout-chip-remove:active {
+  background: var(--color-danger);
+  color: #ffffff;
+}
+
 /* Modal Form Buttons */
 .sheet-actions {
   display: grid;

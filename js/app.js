@@ -660,6 +660,7 @@ const App = {
         reader.onload = (evt) => {
           const success = ShoppingHistory.importData(evt.target.result);
           if (success) {
+            this.syncStoreSelectFromStorage();
             this.renderCart();
             this.renderSafetyCap();
             this.renderHistory();
@@ -1619,6 +1620,12 @@ const App = {
     });
   },
 
+  isCustomStore(storeName) {
+    const trimmed = String(storeName || '').trim();
+    if (!trimmed || trimmed === '__ADD_NEW__') return false;
+    return !this.DEFAULT_STORES.some(d => d.toLowerCase() === trimmed.toLowerCase());
+  },
+
   renderCheckoutStoreChips(selectedStore) {
     const chipsContainer = document.getElementById('checkout-store-chips');
     if (!chipsContainer) return;
@@ -1628,14 +1635,116 @@ const App = {
     chipsContainer.innerHTML = '';
 
     stores.forEach(storeName => {
+      const isCustom = this.isCustomStore(storeName);
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'quick-chip' + (storeName.toLowerCase() === activeLower ? ' active' : '');
+      btn.className = 'quick-chip'
+        + (isCustom ? ' checkout-store-chip' : '')
+        + (storeName.toLowerCase() === activeLower ? ' active' : '');
       btn.dataset.store = storeName;
-      btn.textContent = storeName;
+
+      const labelSpan = document.createElement('span');
+      labelSpan.textContent = storeName;
+      btn.appendChild(labelSpan);
+
+      if (isCustom) {
+        const removeBtn = document.createElement('span');
+        removeBtn.className = 'checkout-chip-remove';
+        removeBtn.setAttribute('role', 'button');
+        removeBtn.setAttribute('tabindex', '0');
+        removeBtn.setAttribute('title', `Hapus ${storeName}`);
+        removeBtn.setAttribute('aria-label', `Hapus lokasi ${storeName}`);
+        removeBtn.textContent = '×';
+        const handleRemove = (e) => {
+          e.stopPropagation();
+          e.preventDefault();
+          this.removeCustomStoreFromCheckout(storeName);
+        };
+        removeBtn.addEventListener('click', handleRemove);
+        removeBtn.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') handleRemove(e);
+        });
+        btn.appendChild(removeBtn);
+      }
+
       btn.addEventListener('click', () => this.setStoreChip(storeName));
       chipsContainer.appendChild(btn);
     });
+  },
+
+  saveCustomStoreFromCheckout() {
+    const storeInput = document.getElementById('checkout-store-name');
+    const raw = storeInput ? storeInput.value.trim() : '';
+    if (!raw || raw === '__ADD_NEW__') {
+      this.showToast('Masukkan nama lokasi toko terlebih dahulu!', 'error');
+      if (storeInput) storeInput.focus();
+      return;
+    }
+
+    const canonical = this.syncActiveStoreSelection(raw) || raw;
+    if (storeInput) storeInput.value = canonical;
+    this.renderCheckoutStoreChips(canonical);
+    if (window.SoundEngine) SoundEngine.playTick();
+    const safeName = canonical.replace(/[<>&"']/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[c]));
+    this.showToast(`Lokasi disimpan ke daftar: <strong>${safeName}</strong>`);
+    if (window.FirebaseSync && typeof FirebaseSync.pushToCloud === 'function') {
+      FirebaseSync.pushToCloud();
+    }
+  },
+
+  removeCustomStoreFromCheckout(storeName) {
+    const target = String(storeName || '').trim();
+    if (!this.isCustomStore(target)) return;
+
+    const targetLower = target.toLowerCase();
+    let list = [];
+    try {
+      list = JSON.parse(localStorage.getItem('sg_custom_stores') || '[]');
+      if (!Array.isArray(list)) list = [];
+    } catch (e) {
+      list = [];
+    }
+    list = list.filter(item => String(item).trim().toLowerCase() !== targetLower);
+    localStorage.setItem('sg_custom_stores', JSON.stringify(list));
+
+    const storeSelect = document.getElementById('select-store-location');
+    const fallbackStore = this.DEFAULT_STORES[0];
+    if (storeSelect) {
+      const optToRemove = Array.from(storeSelect.options).find(
+        opt => opt.value !== '__ADD_NEW__' && opt.value.trim().toLowerCase() === targetLower
+      );
+      if (optToRemove) optToRemove.remove();
+      if (!storeSelect.value || storeSelect.value === '__ADD_NEW__' || storeSelect.value.trim().toLowerCase() === targetLower) {
+        storeSelect.value = fallbackStore;
+      }
+      const btnDeleteCustom = document.getElementById('btn-delete-custom-store');
+      if (btnDeleteCustom) {
+        btnDeleteCustom.style.display = this.isCustomStore(storeSelect.value) ? 'inline-flex' : 'none';
+      }
+    }
+
+    const activeStore = localStorage.getItem('sg_active_store') || '';
+    if (activeStore.trim().toLowerCase() === targetLower) {
+      localStorage.setItem('sg_active_store', fallbackStore);
+    }
+
+    const storeInput = document.getElementById('checkout-store-name');
+    if (storeInput && storeInput.value.trim().toLowerCase() === targetLower) {
+      storeInput.value = (storeSelect && storeSelect.value && storeSelect.value !== '__ADD_NEW__')
+        ? storeSelect.value
+        : fallbackStore;
+    }
+
+    const currentSelected = (storeInput && storeInput.value.trim())
+      ? storeInput.value.trim()
+      : (localStorage.getItem('sg_active_store') || fallbackStore);
+    this.renderCheckoutStoreChips(currentSelected);
+    if (window.SoundEngine) SoundEngine.playTick();
+    const safeName = target.replace(/[<>&"']/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[c]));
+    this.showToast(`Lokasi dihapus dari daftar: <strong>${safeName}</strong>`);
+    if (window.FirebaseSync && typeof FirebaseSync.pushToCloud === 'function') {
+      FirebaseSync.pushToCloud();
+    }
   },
 
   openCheckoutModal() {
@@ -1644,6 +1753,7 @@ const App = {
     const savingsDisplay = document.getElementById('checkout-savings-display');
     const storeInput = document.getElementById('checkout-store-name');
     const storeSelect = document.getElementById('select-store-location');
+    const btnAddStore = document.getElementById('btn-checkout-add-store');
     const totals = GroceryEngine.getCartTotals();
 
     const selectedStore = (storeSelect && storeSelect.value && storeSelect.value !== '__ADD_NEW__')
@@ -1656,8 +1766,19 @@ const App = {
         storeInput.addEventListener('input', () => {
           this.updateCheckoutStoreChipHighlight(storeInput.value);
         });
+        storeInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            this.saveCustomStoreFromCheckout();
+          }
+        });
         storeInput.dataset.chipSyncBound = '1';
       }
+    }
+
+    if (btnAddStore && !btnAddStore.dataset.checkoutAddBound) {
+      btnAddStore.addEventListener('click', () => this.saveCustomStoreFromCheckout());
+      btnAddStore.dataset.checkoutAddBound = '1';
     }
 
     this.renderCheckoutStoreChips(selectedStore);
@@ -1694,16 +1815,20 @@ const App = {
 
   setStoreChip(storeName) {
     const input = document.getElementById('checkout-store-name');
-    if (input) input.value = storeName;
-    this.updateCheckoutStoreChipHighlight(storeName);
+    const canonical = this.syncActiveStoreSelection(storeName) || storeName;
+    if (input) input.value = canonical;
+    this.updateCheckoutStoreChipHighlight(canonical);
     SoundEngine.playTick();
+    if (window.FirebaseSync && typeof FirebaseSync.pushToCloud === 'function') {
+      FirebaseSync.pushToCloud();
+    }
   },
 
   syncActiveStoreSelection(storeName) {
     const trimmed = String(storeName || '').trim();
-    if (!trimmed || trimmed === '__ADD_NEW__') return;
+    if (!trimmed || trimmed === '__ADD_NEW__') return '';
     const storeSelect = document.getElementById('select-store-location');
-    const isCustom = !this.DEFAULT_STORES.some(d => d.toLowerCase() === trimmed.toLowerCase());
+    const isCustom = this.isCustomStore(trimmed);
     let canonical = trimmed;
 
     if (storeSelect) {
@@ -1711,11 +1836,11 @@ const App = {
       storeSelect.value = canonical;
       const btnDeleteCustom = document.getElementById('btn-delete-custom-store');
       if (btnDeleteCustom) {
-        btnDeleteCustom.style.display = isCustom ? 'inline-flex' : 'none';
+        btnDeleteCustom.style.display = this.isCustomStore(canonical) ? 'inline-flex' : 'none';
       }
     }
 
-    if (isCustom) {
+    if (this.isCustomStore(canonical)) {
       let list = [];
       try {
         list = JSON.parse(localStorage.getItem('sg_custom_stores') || '[]');
@@ -1730,6 +1855,7 @@ const App = {
     }
 
     localStorage.setItem('sg_active_store', canonical);
+    return canonical;
   },
 
   processCheckout() {

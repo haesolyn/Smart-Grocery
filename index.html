@@ -55,7 +55,7 @@
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <!-- Main Stylesheet -->
-  <link rel="stylesheet" href="css/app.css?v=10.12">
+  <link rel="stylesheet" href="css/app.css?v=10.13">
 </head>
 
 <body>
@@ -804,8 +804,15 @@
 
         <div class="form-group">
           <label class="form-label" for="checkout-store-name">Nama Supermarket / Swalayan</label>
-          <input type="text" class="form-input" id="checkout-store-name"
-            placeholder="Pilih atau ketik lokasi toko belanja">
+          <div class="checkout-store-input-row">
+            <input type="text" class="form-input" id="checkout-store-name" maxlength="60"
+              placeholder="Pilih atau ketik lokasi toko belanja">
+            <button type="button" class="checkout-add-store-btn" id="btn-checkout-add-store"
+              title="Simpan lokasi ke daftar untuk belanja berikutnya">
+              <i data-lucide="plus" style="width: 14px; height: 14px;"></i>
+              <span>Simpan</span>
+            </button>
+          </div>
           <div class="quick-chips-row" id="checkout-store-chips">
             <!-- Dynamically synced with initial & custom store locations -->
           </div>
@@ -1409,10 +1416,10 @@
   <script src="js/comparator.js?v=10.1"></script>
   <script src="js/grocery.js?v=10.1"></script>
   <script src="js/budget.js?v=10.1"></script>
-  <script src="js/history.js?v=10.2"></script>
+  <script src="js/history.js?v=10.3"></script>
   <script src="js/pwa.js?v=10.10"></script>
   <script src="js/auth.js?v=10.7"></script>
-  <script src="js/app.js?v=10.12"></script>
+  <script src="js/app.js?v=10.13"></script>
 </body>
 
 </html>

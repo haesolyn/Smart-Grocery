@@ -161,11 +161,18 @@ const ShoppingHistory = {
 
   // Export JSON Backup
   exportData() {
+    let customStores = [];
+    try {
+      const parsed = JSON.parse(localStorage.getItem('sg_custom_stores') || '[]');
+      if (Array.isArray(parsed)) customStores = parsed;
+    } catch (e) { }
     const data = {
       cart: GroceryEngine.getItems(),
       history: this.getHistory(),
       benchmarks: PriceComparator.getDatabase(),
       budgetCap: BudgetSafetyCap.getCap(),
+      customStores: customStores,
+      activeStore: localStorage.getItem('sg_active_store') || '',
       exportedAt: new Date().toISOString()
     };
     return JSON.stringify(data, null, 2);
@@ -179,6 +186,12 @@ const ShoppingHistory = {
       if (data.history) this.saveHistory(data.history);
       if (data.benchmarks) PriceComparator.saveDatabase(data.benchmarks);
       if (data.budgetCap) BudgetSafetyCap.setCap(data.budgetCap);
+      if (Array.isArray(data.customStores)) {
+        localStorage.setItem('sg_custom_stores', JSON.stringify(data.customStores));
+      }
+      if (typeof data.activeStore === 'string' && data.activeStore.trim()) {
+        localStorage.setItem('sg_active_store', data.activeStore.trim());
+      }
       return true;
     } catch (e) {
       console.error('Import failed:', e);
