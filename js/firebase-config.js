@@ -27,25 +27,52 @@ const FirebaseSync = {
   lastSyncedAt: null,
   clientId: 'client_' + Math.random().toString(36).substring(2, 9),
   unsubscribeSnapshot: null,
+  unsubscribeAccountLink: null,
   syncDebounceTimer: null,
   pendingEmailVerification: null,
   pendingEmailUser: null,
+  activeSharedRoomId: null,
+  linkedEmails: [],
   hasExplicitSharedSession() {
     const urlParams = new URLSearchParams(window.location.search);
     return Boolean(urlParams.get('session'));
   },
-  // Mendapatkan dokumen referensi Firestore (Akun Google/Email atau Sesi Bersama via ?session=...)
+  normalizeEmailKey(email) {
+    const clean = this.fromAuthEmail(email || '');
+    if (!clean || !clean.includes('@')) return '';
+    return clean.replace(/[^a-z0-9]/g, '_');
+  },
+  getCurrentCleanEmail() {
+    if (!this.currentUser || !this.currentUser.email) return '';
+    return this.fromAuthEmail(this.currentUser.email);
+  },
+  generateRoomCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let code = 'SG-';
+    for (let i = 0; i < 6; i++) {
+      code += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return code;
+  },
+  // Mendapatkan dokumen referensi Firestore:
+  // 1) Grup Sinkron Antar Akun Gmail (persisten di profil akun, tidak bergantung URL)
+  // 2) Sesi Bersama eksplisit via ?session=...
+  // 3) Akun Google/Email pribadi (users/{uid})
   getTargetDocRef() {
     if (!this.db) return null;
+    if (this.currentUser && this.currentUser.uid && this.activeSharedRoomId) {
+      return this.db.collection('shared_sessions').doc('room_' + this.activeSharedRoomId);
+    }
+    const urlParams = new URLSearchParams(window.location.search);
+    const sessionId = urlParams.get('session');
+    if (sessionId) {
+      return this.db.collection('shared_sessions').doc(sessionId);
+    }
     if (this.currentUser && this.currentUser.uid) {
       // PER-USER: Setiap user memiliki dokumen tersendiri yang terisolasi aman
       return this.db.collection('users').doc(this.currentUser.uid);
     }
-    // Sesi Belanja Bersama Multi-Device (hanya aktif jika parameter ?session= diberikan)
-    const urlParams = new URLSearchParams(window.location.search);
-    const sessionId = urlParams.get('session');
-    if (!sessionId) return null;
-    return this.db.collection('shared_sessions').doc(sessionId);
+    return null;
   },
 
   // Inisialisasi Firebase, Firestore & Auth
@@ -201,8 +228,11 @@ const FirebaseSync = {
       console.log(`[FirebaseSync] 👤 Login sebagai User: ${user.displayName || displayEmail} (UID: ${user.uid})`);
       this.updateStatusBadge('online', `Akun: ${user.displayName || displayEmail}`);
 
-      // Mulai realtime sync HANYA untuk user yang sudah login & terverifikasi
+      // Muat room lintas akun yang tersimpan lokal (jika ada) lalu pasang listener tautan akun + data
+      this.activeSharedRoomId = localStorage.getItem('sg_shared_room_id') || null;
+      this.startAccountLinkListener();
       this.startRealtimeListener();
+      this.updateSharedAccountUI();
 
       if (window.App && typeof App.showToast === 'function') {
         App.showToast(`👋 Masuk sebagai <strong>${user.displayName || displayEmail}</strong>`, 'success');
@@ -211,6 +241,13 @@ const FirebaseSync = {
       this.currentUser = null;
       this.pendingEmailUser = null;
       this.updateAuthUI(null);
+      if (this.unsubscribeAccountLink) {
+        this.unsubscribeAccountLink();
+        this.unsubscribeAccountLink = null;
+      }
+      this.activeSharedRoomId = null;
+      this.linkedEmails = [];
+      this.updateSharedAccountUI();
       if (this.hasExplicitSharedSession()) {
         console.log('[FirebaseSync] Mode Sesi Bersama Multi-Device (SRS F-06B). Siap sinkron live antar HP & PC.');
         this.updateStatusBadge('online', 'Sesi Realtime Cloud Aktif');
@@ -430,7 +467,10 @@ const FirebaseSync = {
     this.updateAuthUI(user);
     const cleanDisplayEmail = this.fromAuthEmail(user.email);
     this.updateStatusBadge('online', `Akun: ${user.displayName || cleanDisplayEmail}`);
+    this.activeSharedRoomId = localStorage.getItem('sg_shared_room_id') || null;
+    this.startAccountLinkListener();
     this.startRealtimeListener();
+    this.updateSharedAccountUI();
 
     if (window.App && typeof App.showToast === 'function') {
       const display = user.displayName || cleanDisplayEmail;
@@ -509,6 +549,13 @@ const FirebaseSync = {
         this.unsubscribeSnapshot();
         this.unsubscribeSnapshot = null;
       }
+      if (this.unsubscribeAccountLink) {
+        this.unsubscribeAccountLink();
+        this.unsubscribeAccountLink = null;
+      }
+      this.activeSharedRoomId = null;
+      this.linkedEmails = [];
+      localStorage.removeItem('sg_shared_room_id');
       await this.auth.signOut();
       this.currentUser = null;
       localStorage.removeItem('sg_cart_items');
@@ -627,7 +674,261 @@ const FirebaseSync = {
     }
 
     // Sinkronkan tampilan gate layar login terpisah vs main app
+    this.updateSharedAccountUI();
     this.notifyAuthGate();
+  },
+
+  // Listener Realtime Tautan Antar Akun Gmail (tanpa perlu ?session= di URL)
+  startAccountLinkListener() {
+    if (this.unsubscribeAccountLink) {
+      this.unsubscribeAccountLink();
+      this.unsubscribeAccountLink = null;
+    }
+    if (!this.db || !this.currentUser || !this.currentUser.uid) return;
+
+    const myEmail = this.getCurrentCleanEmail();
+    const myKey = this.normalizeEmailKey(myEmail);
+    if (!myKey) return;
+
+    const linkDocRef = this.db.collection('shared_sessions').doc('link_' + myKey);
+    const userDocRef = this.db.collection('users').doc(this.currentUser.uid);
+
+    // Daftarkan identitas email akun agar bisa ditautkan dari akun Gmail lain
+    linkDocRef.set({
+      email: myEmail,
+      uid: this.currentUser.uid,
+      displayName: this.currentUser.displayName || myEmail.split('@')[0],
+      lastSeenAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true }).catch(err => {
+      console.warn('[FirebaseSync] Notice register account link:', err.message);
+    });
+
+    this.unsubscribeAccountLink = linkDocRef.onSnapshot({ includeMetadataChanges: false }, (doc) => {
+      const data = doc.exists ? doc.data() : null;
+      const remoteRoomId = (data && typeof data.sharedRoomId === 'string' && data.sharedRoomId.trim())
+        ? data.sharedRoomId.trim().toUpperCase()
+        : null;
+
+      if (remoteRoomId !== this.activeSharedRoomId) {
+        const prevRoom = this.activeSharedRoomId;
+        this.activeSharedRoomId = remoteRoomId;
+        if (remoteRoomId) {
+          localStorage.setItem('sg_shared_room_id', remoteRoomId);
+        } else {
+          localStorage.removeItem('sg_shared_room_id');
+          this.linkedEmails = [];
+        }
+
+        // Sinkronkan juga ke profil users/{uid}
+        userDocRef.set({ sharedRoomId: remoteRoomId || null }, { merge: true }).catch(() => { });
+
+        // Alihkan realtime listener data ke dokumen grup baru / kembali ke pribadi
+        this.startRealtimeListener();
+        this.updateSharedAccountUI();
+
+        if (window.App && typeof App.showToast === 'function') {
+          if (remoteRoomId && data && data.linkedBy && data.linkedBy !== myEmail) {
+            App.showToast(`🔗 Terhubung realtime dengan <strong>${data.linkedBy}</strong> (${remoteRoomId})`, 'success');
+          } else if (!remoteRoomId && prevRoom) {
+            App.showToast('Kembali ke sinkronisasi akun pribadi', 'info');
+          }
+        }
+      } else {
+        this.updateSharedAccountUI();
+      }
+    }, (err) => {
+      console.warn('[FirebaseSync] Account link listener notice:', err.message);
+    });
+  },
+
+  // Tautkan akun Gmail lain agar sinkron realtime lintas akun (persisten tanpa ?session=)
+  async linkGmailAccount(targetEmailInput) {
+    if (!this.db || !this.currentUser || !this.currentUser.uid) {
+      throw new Error('Silakan masuk dengan akun Google/Email terlebih dahulu.');
+    }
+
+    const myEmail = this.getCurrentCleanEmail();
+    const myKey = this.normalizeEmailKey(myEmail);
+    const targetEmail = (targetEmailInput || '').trim().toLowerCase();
+    const targetKey = this.normalizeEmailKey(targetEmail);
+
+    if (!targetEmail || !targetEmail.includes('@') || !targetEmail.includes('.') || !targetKey) {
+      throw new Error('Masukkan alamat Gmail yang valid.');
+    }
+    if (targetEmail === myEmail) {
+      throw new Error('Tidak dapat menautkan ke alamat email Anda sendiri.');
+    }
+
+    const myLinkRef = this.db.collection('shared_sessions').doc('link_' + myKey);
+    const targetLinkRef = this.db.collection('shared_sessions').doc('link_' + targetKey);
+    const myUserRef = this.db.collection('users').doc(this.currentUser.uid);
+
+    // Cek apakah akun target sudah tergabung di suatu grup sinkronisasi
+    let targetExistingRoom = null;
+    try {
+      const targetSnap = await targetLinkRef.get();
+      if (targetSnap.exists) {
+        const tData = targetSnap.data();
+        if (tData && typeof tData.sharedRoomId === 'string' && tData.sharedRoomId.trim()) {
+          targetExistingRoom = tData.sharedRoomId.trim().toUpperCase();
+        }
+      }
+    } catch (e) {
+      console.warn('[FirebaseSync] Cek target room notice:', e.message);
+    }
+
+    const roomId = this.activeSharedRoomId || targetExistingRoom || this.generateRoomCode();
+    const roomDocRef = this.db.collection('shared_sessions').doc('room_' + roomId);
+
+    const roomSnap = await roomDocRef.get();
+    const roomExists = roomSnap.exists;
+
+    await Promise.all([
+      myUserRef.set({ sharedRoomId: roomId }, { merge: true }),
+      myLinkRef.set({
+        email: myEmail,
+        uid: this.currentUser.uid,
+        displayName: this.currentUser.displayName || myEmail.split('@')[0],
+        sharedRoomId: roomId,
+        linkedBy: myEmail,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true }),
+      targetLinkRef.set({
+        email: targetEmail,
+        sharedRoomId: roomId,
+        linkedBy: myEmail,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true }),
+      roomDocRef.set({
+        roomId: roomId,
+        linkedEmails: firebase.firestore.FieldValue.arrayUnion(myEmail, targetEmail),
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true })
+    ]);
+
+    this.activeSharedRoomId = roomId;
+    localStorage.setItem('sg_shared_room_id', roomId);
+    if (!this.linkedEmails.includes(myEmail)) this.linkedEmails.push(myEmail);
+    if (!this.linkedEmails.includes(targetEmail)) this.linkedEmails.push(targetEmail);
+
+    this.startRealtimeListener();
+    if (!roomExists) {
+      this.pushToCloud(true);
+    }
+    this.updateSharedAccountUI();
+
+    return { roomId, targetEmail };
+  },
+
+  // Gabung ke grup sinkronisasi lintas akun menggunakan Kode Grup (mis. SG-7K3M9P)
+  async joinSharedRoom(rawCode) {
+    if (!this.db || !this.currentUser || !this.currentUser.uid) {
+      throw new Error('Silakan masuk dengan akun Google/Email terlebih dahulu.');
+    }
+
+    const cleanCode = (rawCode || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+    if (!cleanCode || cleanCode.length < 4) {
+      throw new Error('Masukkan kode sinkronisasi yang valid (cth: SG-7K3M9P).');
+    }
+
+    const myEmail = this.getCurrentCleanEmail();
+    const myKey = this.normalizeEmailKey(myEmail);
+    const myLinkRef = this.db.collection('shared_sessions').doc('link_' + myKey);
+    const myUserRef = this.db.collection('users').doc(this.currentUser.uid);
+    const roomDocRef = this.db.collection('shared_sessions').doc('room_' + cleanCode);
+
+    const roomSnap = await roomDocRef.get();
+    const roomExists = roomSnap.exists;
+
+    await Promise.all([
+      myUserRef.set({ sharedRoomId: cleanCode }, { merge: true }),
+      myLinkRef.set({
+        email: myEmail,
+        uid: this.currentUser.uid,
+        displayName: this.currentUser.displayName || myEmail.split('@')[0],
+        sharedRoomId: cleanCode,
+        linkedBy: myEmail,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true }),
+      roomDocRef.set({
+        roomId: cleanCode,
+        linkedEmails: firebase.firestore.FieldValue.arrayUnion(myEmail),
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true })
+    ]);
+
+    this.activeSharedRoomId = cleanCode;
+    localStorage.setItem('sg_shared_room_id', cleanCode);
+    this.startRealtimeListener();
+    if (!roomExists) {
+      this.pushToCloud(true);
+    }
+    this.updateSharedAccountUI();
+
+    return { roomId: cleanCode };
+  },
+
+  // Putuskan tautan lintas akun & kembali ke sinkronisasi akun pribadi
+  async unlinkSharedRoom() {
+    if (!this.db || !this.currentUser || !this.currentUser.uid) return;
+    const oldRoomId = this.activeSharedRoomId;
+    const myEmail = this.getCurrentCleanEmail();
+    const myKey = this.normalizeEmailKey(myEmail);
+
+    const ops = [
+      this.db.collection('users').doc(this.currentUser.uid).set({ sharedRoomId: null }, { merge: true })
+    ];
+    if (myKey) {
+      ops.push(this.db.collection('shared_sessions').doc('link_' + myKey).set({
+        sharedRoomId: null,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true }));
+    }
+    if (oldRoomId && myEmail) {
+      ops.push(this.db.collection('shared_sessions').doc('room_' + oldRoomId).set({
+        linkedEmails: firebase.firestore.FieldValue.arrayRemove(myEmail)
+      }, { merge: true }));
+    }
+
+    await Promise.all(ops).catch(err => console.warn('[FirebaseSync] Unlink notice:', err.message));
+
+    this.activeSharedRoomId = null;
+    this.linkedEmails = [];
+    localStorage.removeItem('sg_shared_room_id');
+    this.startRealtimeListener();
+    this.updateSharedAccountUI();
+  },
+
+  // Perbarui UI panel Sinkronisasi Antar Akun Gmail di Modal Akun
+  updateSharedAccountUI() {
+    const statusBadge = document.getElementById('shared-sync-status-badge');
+    const activeBox = document.getElementById('shared-sync-active-box');
+    const roomCodeEl = document.getElementById('shared-sync-room-code');
+    const membersEl = document.getElementById('shared-sync-members');
+
+    if (!statusBadge) return;
+
+    if (this.activeSharedRoomId) {
+      statusBadge.textContent = `Grup Aktif: ${this.activeSharedRoomId}`;
+      statusBadge.classList.add('is-linked');
+      if (activeBox) activeBox.style.display = 'block';
+      if (roomCodeEl) roomCodeEl.textContent = this.activeSharedRoomId;
+      if (membersEl) {
+        const myEmail = this.getCurrentCleanEmail();
+        const emails = Array.isArray(this.linkedEmails) && this.linkedEmails.length > 0
+          ? this.linkedEmails
+          : (myEmail ? [myEmail] : []);
+        membersEl.innerHTML = emails
+          .map(em => `<span class="shared-member-pill">${em.replace(/[<>&"']/g, '')}</span>`)
+          .join('');
+      }
+    } else {
+      statusBadge.textContent = 'Mode Pribadi';
+      statusBadge.classList.remove('is-linked');
+      if (activeBox) activeBox.style.display = 'none';
+      if (roomCodeEl) roomCodeEl.textContent = '-';
+      if (membersEl) membersEl.innerHTML = '';
+    }
   },
 
   // Realtime Snapshot Listener: Aktif untuk Akun Google maupun Sesi Bersama Multi-Device (SRS F-06B)
@@ -642,9 +943,11 @@ const FirebaseSync = {
     const docRef = this.getTargetDocRef();
     if (!docRef) return;
 
-    const pathDesc = this.currentUser && this.currentUser.uid
-      ? `users/${this.currentUser.uid} (${this.currentUser.email})`
-      : `shared_sessions/sesi_rian (Lab Multi-Device)`;
+    const pathDesc = this.activeSharedRoomId
+      ? `shared_sessions/room_${this.activeSharedRoomId} (Lintas Akun Gmail)`
+      : (this.currentUser && this.currentUser.uid
+        ? `users/${this.currentUser.uid} (${this.currentUser.email})`
+        : `shared_sessions (Multi-Device)`);
     console.log(`[FirebaseSync] Memulai realtime onSnapshot listener pada: ${pathDesc}`);
 
     this.unsubscribeSnapshot = docRef.onSnapshot({ includeMetadataChanges: false }, (doc) => {
@@ -658,6 +961,12 @@ const FirebaseSync = {
 
       const data = doc.data();
       if (!data) return;
+
+      // Perbarui daftar akun yang terhubung bila ada pada dokumen grup
+      if (Array.isArray(data.linkedEmails)) {
+        this.linkedEmails = data.linkedEmails;
+        this.updateSharedAccountUI();
+      }
 
       // Cegah loop jika perubahan berasal dari aksi tulis client lokal ini
       if (data.updatedBy === this.clientId) {
