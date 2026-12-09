@@ -699,12 +699,30 @@ const FirebaseSync = {
         }
       }
 
+      // 4. Update Lokasi Toko Kustom & Lokasi Aktif
+      if (Array.isArray(data.customStores)) {
+        const currentCustom = localStorage.getItem('sg_custom_stores');
+        const newCustomStr = JSON.stringify(data.customStores);
+        if (currentCustom !== newCustomStr) {
+          localStorage.setItem('sg_custom_stores', newCustomStr);
+          hasChanged = true;
+        }
+      }
+      if (typeof data.activeStore === 'string' && data.activeStore.trim()) {
+        const currentStore = localStorage.getItem('sg_active_store');
+        if (currentStore !== data.activeStore.trim()) {
+          localStorage.setItem('sg_active_store', data.activeStore.trim());
+          hasChanged = true;
+        }
+      }
+
       this.lastSyncedAt = new Date();
       this.updateStatusBadge('online', this.currentUser ? 'Data Akun Google Terkini' : 'Data cloud terbaru diterapkan');
 
       // Render ulang tampilan jika ada perubahan data dari cloud
       if (hasChanged && window.App) {
         console.log('[FirebaseSync] Memperbarui UI dari data akun cloud...');
+        if (typeof App.syncStoreSelectFromStorage === 'function') App.syncStoreSelectFromStorage();
         if (typeof App.renderCart === 'function') App.renderCart();
         if (typeof App.renderSafetyCap === 'function') App.renderSafetyCap();
         if (typeof App.renderHistory === 'function') App.renderHistory();
@@ -762,10 +780,19 @@ const FirebaseSync = {
           shoppingHistory = [];
         }
 
+        let customStores = [];
+        try {
+          customStores = JSON.parse(localStorage.getItem('sg_custom_stores') || '[]');
+          if (!Array.isArray(customStores)) customStores = [];
+        } catch (e) {
+          customStores = [];
+        }
+
         const payload = {
           cartItems: cartItems,
           budgetCap: budgetCap,
           shoppingHistory: shoppingHistory,
+          customStores: customStores,
           activeStore: localStorage.getItem('sg_active_store') || 'Lotte Mart Grocery - Puri Indah',
           activeDate: localStorage.getItem('sg_active_date') || '',
           updatedBy: this.clientId,

@@ -39,10 +39,20 @@ const ShoppingHistory = {
             const totalSavings = safeItems.length > 0
               ? safeItems.reduce((sum, it) => sum + it.totalDiscount, 0)
               : Math.min(totalSpent, Math.max(0, parseFloat(session.totalSavings) || 0));
+            const roundedTotal = Math.round(totalSpent);
+            const rawCap = session.budgetCap !== undefined && session.budgetCap !== null ? parseFloat(session.budgetCap) : null;
+            const budgetCap = (rawCap !== null && isFinite(rawCap) && rawCap > 0) ? Math.round(rawCap) : null;
+            const isOverBudget = budgetCap !== null ? roundedTotal > budgetCap : Boolean(session.isOverBudget);
+            const overBudgetAmount = budgetCap !== null
+              ? Math.max(0, roundedTotal - budgetCap)
+              : (isOverBudget ? Math.max(0, Math.round(parseFloat(session.overBudgetAmount) || 0)) : 0);
             return {
               ...session,
-              totalSpent: Math.round(totalSpent),
+              totalSpent: roundedTotal,
               totalSavings: Math.round(totalSavings),
+              budgetCap,
+              isOverBudget,
+              overBudgetAmount,
               items: safeItems
             };
           });
@@ -73,6 +83,12 @@ const ShoppingHistory = {
     const options = { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' };
     const dateFormatted = now.toLocaleDateString('id-ID', options);
 
+    const budgetCap = (window.BudgetSafetyCap && typeof BudgetSafetyCap.getCap === 'function')
+      ? Math.round(BudgetSafetyCap.getCap())
+      : null;
+    const isOverBudget = budgetCap !== null && totals.totalExpenditure > budgetCap;
+    const overBudgetAmount = isOverBudget ? Math.round(totals.totalExpenditure - budgetCap) : 0;
+
     const session = {
       id: 'hist_' + Date.now(),
       date: now.toISOString(),
@@ -80,6 +96,9 @@ const ShoppingHistory = {
       storeName: (storeName || 'Supermarket').trim(),
       totalSpent: totals.totalExpenditure,
       totalSavings: totals.totalSavings,
+      budgetCap: budgetCap,
+      isOverBudget: isOverBudget,
+      overBudgetAmount: overBudgetAmount,
       itemCount: totals.totalCount,
       items: totals.items.map(item => ({
         name: item.name,

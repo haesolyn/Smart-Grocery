@@ -55,7 +55,7 @@
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <!-- Main Stylesheet -->
-  <link rel="stylesheet" href="css/app.css?v=10.11">
+  <link rel="stylesheet" href="css/app.css?v=10.12">
 </head>
 
 <body>
@@ -799,18 +799,15 @@
             0</div>
           <div id="checkout-savings-display"
             style="font-size: 12px; color: var(--color-warn-light); font-weight: 600; margin-top: 4px;"></div>
+          <div id="checkout-overbudget-note" class="checkout-overbudget-note" style="display: none;"></div>
         </div>
 
         <div class="form-group">
           <label class="form-label" for="checkout-store-name">Nama Supermarket / Swalayan</label>
           <input type="text" class="form-input" id="checkout-store-name"
-            placeholder="Contoh: Superindo, Indomaret, Alfamidi">
-          <div class="quick-chips-row">
-            <button type="button" class="quick-chip" onclick="App.setStoreChip('Superindo')">Superindo</button>
-            <button type="button" class="quick-chip" onclick="App.setStoreChip('Indomaret Point')">Indomaret</button>
-            <button type="button" class="quick-chip" onclick="App.setStoreChip('Alfamidi')">Alfamidi</button>
-            <button type="button" class="quick-chip" onclick="App.setStoreChip('Hypermart')">Hypermart</button>
-            <button type="button" class="quick-chip" onclick="App.setStoreChip('Pamella Swalayan')">Pamella</button>
+            placeholder="Pilih atau ketik lokasi toko belanja">
+          <div class="quick-chips-row" id="checkout-store-chips">
+            <!-- Dynamically synced with initial & custom store locations -->
           </div>
         </div>
 
@@ -1105,18 +1102,18 @@
           </button>
           <button type="button" class="guide-pill-btn" data-guide-tab="guide-cloud">
             <i data-lucide="cloud"></i>
-            <span>5. Cloud & Akun</span>
+            <span>5. Riwayat & Cloud</span>
           </button>
         </div>
 
         <!-- Content Panels -->
         <div class="guide-content-wrapper">
-          <!-- PANEL 1: Pencatatan Item & Kuantitas Otomatis (F-01 & F-02) -->
+          <!-- PANEL 1: Pencatatan Item, Lokasi & Kuantitas Otomatis (F-01 & F-02) -->
           <div class="guide-tab-panel active" id="guide-troli">
             <div class="guide-section-header">
               <div class="guide-step-number">01</div>
               <div>
-                <h3 class="guide-panel-title">Pencatatan Item & Troli Ergonomis</h3>
+                <h3 class="guide-panel-title">Troli, Lokasi Toko & Input Barang</h3>
                 <div class="guide-panel-subtitle">Standar Checklist SRS F-01 & F-02</div>
               </div>
             </div>
@@ -1124,32 +1121,35 @@
               <div class="guide-point-item">
                 <div class="guide-point-bullet">🛒</div>
                 <div>
-                  <strong>Tombol Cepat (+) Ergonomis Jempol</strong>
-                  <p>Tekan tombol bulat melayang (+) di pojok kanan bawah saat sedang mendorong troli dengan satu tangan
-                    untuk membuka formulir input barang.</p>
+                  <strong>Tombol Cepat (+) & Autocomplete Produk</strong>
+                  <p>Tekan tombol bulat melayang (+) di pojok kanan bawah untuk membuka formulir input barang. Ketik nama
+                    produk untuk memunculkan saran otomatis beserta harga acuan bulan lalu.</p>
                 </div>
               </div>
               <div class="guide-point-item">
                 <div class="guide-point-bullet">🌾</div>
                 <div>
-                  <strong>8 Kategori & Satuan Fleksibel</strong>
-                  <p>Tersedia 8 kategori barang lengkap (Bahan Pokok, Sayur & Buah, Daging & Seafood, Bumbu & Dapur,
-                    Susu & Telur, Makanan Ringan, Minuman, Kebersihan) dengan satuan kg, liter, pcs, dan pack.</p>
+                  <strong>8 Kategori & 5 Satuan Lengkap</strong>
+                  <p>Tersedia 8 kategori (Bahan Pokok, Daging &amp; Telur, Sayur &amp; Buah, Minuman, Kebersihan,
+                    Camilan, Bumbu Dapur, Lainnya) dengan pilihan satuan <strong>pcs, kg, karung/5kg, liter,</strong> dan
+                    <strong>pack</strong>.</p>
                 </div>
               </div>
               <div class="guide-point-item">
-                <div class="guide-point-bullet">⚡</div>
+                <div class="guide-point-bullet">🏪</div>
                 <div>
-                  <strong>Kalkulasi Subtotal Realtime Otomatis</strong>
-                  <p>Cukup masukkan kuantitas dan harga satuan, total harga item langsung dihitung otomatis seketika
-                    tanpa perlu menekan tombol hitung.</p>
+                  <strong>Lokasi Toko Kustom & Tanggal Belanja</strong>
+                  <p>Pilih lokasi toko dan tanggal di awal sesi belanja. Anda bisa menambahkan toko sendiri lewat opsi
+                    <strong>+ Tambah Lokasi Baru...</strong> (dan menghapus lokasi kustom kapan saja). Pilihan lokasi di
+                    halaman selesai pesanan akan otomatis menyesuaikan daftar ini.</p>
                 </div>
               </div>
               <div class="guide-pro-tip">
                 <i data-lucide="lightbulb"
                   style="color: var(--accent-primary); width: 18px; height: 18px; flex-shrink: 0;"></i>
-                <span><strong>Tips Praktis:</strong> Gunakan tombol stepper (+/-) langsung di daftar troli untuk
-                  mengubah kuantitas barang belanjaan tanpa perlu membuka modal lagi!</span>
+                <span><strong>Tips Praktis:</strong> Gunakan chips harga cepat (+5.000 s/d +50.000 &amp; +000), stepper
+                  (+/-) langsung di kartu troli, serta tombol <strong>Kosongkan</strong> untuk mereset troli dengan
+                  cepat.</span>
               </div>
             </div>
           </div>
@@ -1168,24 +1168,24 @@
                 <div class="guide-point-bullet">🏷️</div>
                 <div>
                   <strong>Dukungan Promo Diskon Supermarket</strong>
-                  <p>Dukung diskon tunggal (misal 20%), diskon bertingkat (misal promo 50% + 20%), atau diskon nominal
-                    rupiah langsung.</p>
+                  <p>Mendukung diskon tunggal (misal 20% atau 25%), diskon bertingkat (misal 30% + 10% atau 50% + 20%),
+                    promo Buy 1 Get 1 (50%), hingga potongan nominal rupiah langsung (misal Rp 5.000).</p>
                 </div>
               </div>
               <div class="guide-point-item">
                 <div class="guide-point-bullet">🧮</div>
                 <div>
-                  <strong>Perhitungan Compound yang Akurat</strong>
-                  <p>Diskon bertingkat dihitung berurutan, bukan dijumlahkan! Contoh harga Rp 100.000 diskon 50%+20%:
-                    pertama dipotong 50% (jadi Rp 50.000), lalu sisa dipotong 20% (hemat Rp 10.000), sehingga harga
-                    akhir tepat <strong>Rp 40.000</strong> (bukan Rp 30.000).</p>
+                  <strong>Perhitungan Compound & Rincian Tahapan</strong>
+                  <p>Diskon bertingkat dihitung berurutan, bukan dijumlahkan! Contoh harga Rp 100.000 diskon 50% + 20%:
+                    tahap 1 dipotong 50% (jadi Rp 50.000), tahap 2 dipotong 20% dari sisa (hemat Rp 10.000), sehingga
+                    harga akhir tepat <strong>Rp 40.000</strong> (efektif 60%, bukan 70%).</p>
                 </div>
               </div>
               <div class="guide-pro-tip">
                 <i data-lucide="sparkles"
                   style="color: var(--accent-primary); width: 18px; height: 18px; flex-shrink: 0;"></i>
-                <span><strong>Chips Cepat:</strong> Tersedia tombol instan diskon 10%, 20%, 25%, 30%, 50%, dan 50%+20%
-                  agar Anda tidak perlu mengetik manual.</span>
+                <span><strong>Chips Cepat:</strong> Tersedia preset instan Tanpa Diskon, 20%, 25%, 30% + 10%, 50% + 20%,
+                  Buy 1 Get 1 (50%), dan Potongan Rp 5rb lengkap dengan rincian per tahap.</span>
               </div>
             </div>
           </div>
@@ -1204,30 +1204,31 @@
                 <div class="guide-point-bullet">🔺</div>
                 <div>
                   <strong style="color: var(--color-danger-light);">Indikator Merah (↑ Naik)</strong>
-                  <p>Menandakan harga produk saat ini lebih mahal dibanding harga acuan belanja bulan lalu. Periksa
-                    kembali apakah perlu mencari alternatif merk lain.</p>
+                  <p>Menandakan harga satuan saat ini lebih mahal dibanding harga acuan belanja bulan lalu. Cek kembali
+                    apakah ada alternatif merek yang lebih hemat.</p>
                 </div>
               </div>
               <div class="guide-point-item">
                 <div class="guide-point-bullet">🟢</div>
                 <div>
                   <strong style="color: var(--color-safe-light);">Indikator Hijau (↓ Turun)</strong>
-                  <p>Menandakan harga sedang turun atau terdapat promo khusus yang lebih hemat dari belanjaan
-                    sebelumnya.</p>
+                  <p>Menandakan harga sedang turun atau lebih hemat dibanding transaksi bulan sebelumnya.</p>
                 </div>
               </div>
               <div class="guide-point-item">
-                <div class="guide-point-bullet">➖</div>
+                <div class="guide-point-bullet">🆕</div>
                 <div>
-                  <strong style="color: var(--text-muted);">Indikator Stabil (=)</strong>
-                  <p>Harga barang sama persis dengan transaksi bulan sebelumnya.</p>
+                  <strong style="color: var(--text-muted);">Indikator Stabil (=) & Item Baru</strong>
+                  <p>Menunjukkan harga sama persis dengan bulan lalu, atau produk baru yang belum punya acuan (otomatis
+                    tersimpan ke katalog saat selesai belanja).</p>
                 </div>
               </div>
               <div class="guide-pro-tip">
                 <i data-lucide="info"
                   style="color: var(--accent-primary); width: 18px; height: 18px; flex-shrink: 0;"></i>
-                <span><strong>Detail Komparasi:</strong> Ketuk pill perbandingan harga pada kartu barang untuk melihat
-                  persentase selisih harga dan nominal hemat/ruginya.</span>
+                <span><strong>Detail &amp; Katalog Acuan:</strong> Ketuk badge perbandingan pada kartu barang untuk
+                  rincian selisih harga, atau cari seluruh harga bulan lalu di <strong>Katalog Acuan</strong> pada tab
+                  Anggaran.</span>
               </div>
             </div>
           </div>
@@ -1245,75 +1246,81 @@
               <div class="guide-point-item">
                 <div class="guide-point-bullet">🛡️</div>
                 <div>
-                  <strong style="color: var(--color-safe-light);">Kartu Hijau: Status Aman (&lt; 80%)</strong>
-                  <p>Total belanjaan Anda masih di bawah 80% dari batas maksimal dompet. Silakan belanja dengan nyaman.
-                  </p>
+                  <strong style="color: var(--color-safe-light);">Kartu Hijau: Anggaran Aman (&lt; 75%)</strong>
+                  <p>Total belanja masih di bawah 75% dari batas maksimal dompet. Anda dapat melanjutkan belanja dengan
+                    tenang.</p>
                 </div>
               </div>
               <div class="guide-point-item">
                 <div class="guide-point-bullet">⚠️</div>
                 <div>
-                  <strong style="color: var(--color-warn-light);">Kartu Kuning: Status Waspada (80% - 100%)</strong>
-                  <p>Belanjaan mendekati batas kritis dompet. Saatnya mengecek kembali barang-barang sekunder di troli.
-                  </p>
+                  <strong style="color: var(--color-warn-light);">Kartu Kuning: Mendekati Limit &amp; Waspada (75% -
+                    100%)</strong>
+                  <p>Status <strong>Mendekati Limit (75% - 89%)</strong> dan <strong>Peringatan Waspada (90% -
+                      100%)</strong> mengingatkan Anda untuk meninjau ulang barang sekunder di troli.</p>
                 </div>
               </div>
               <div class="guide-point-item">
                 <div class="guide-point-bullet">🚨</div>
                 <div>
-                  <strong style="color: var(--color-danger-light);">Kartu Merah Berdenyut: Bahaya Overbudget (&gt;
+                  <strong style="color: var(--color-danger-light);">Popup Peringatan Tengah &amp; Overbudget (&gt;
                     100%)</strong>
-                  <p>Belanja melebihi saldo dompet! Kartu berdenyut merah tegas, banner peringatan muncul, dan ponsel
-                    memicu getaran haptik audio peringatan.</p>
+                  <p>Saat menambah atau menaikkan jumlah barang hingga melewati anggaran, <strong>popup peringatan muncul
+                      di tengah layar</strong> menampilkan anggaran awal, total belanja, dan nominal kelebihannya —
+                    disertai kartu merah berdenyut, banner peringatan, serta bunyi/getaran haptik.</p>
                 </div>
               </div>
               <div class="guide-pro-tip">
                 <i data-lucide="sliders"
                   style="color: var(--accent-primary); width: 18px; height: 18px; flex-shrink: 0;"></i>
-                <span><strong>Atur Limit:</strong> Ketuk tombol limit di kartu atas untuk mengubah nominal batas dompet
-                  (misal Rp 350.000 atau Rp 500.000) kapan saja.</span>
+                <span><strong>Atur Limit Cepat:</strong> Ketuk tombol <strong>Limit</strong> di kartu atas atau langsung
+                  dari tombol <strong>Atur Limit</strong> pada popup overbudget untuk mengubah batas anggaran kapan
+                  saja.</span>
               </div>
             </div>
           </div>
 
-          <!-- PANEL 5: Cloud Sync, Riwayat & Export (F-06) -->
+          <!-- PANEL 5: Riwayat, Overbudget Info, Cloud Sync & Tema (F-06) -->
           <div class="guide-tab-panel" id="guide-cloud">
             <div class="guide-section-header">
               <div class="guide-step-number">05</div>
               <div>
-                <h3 class="guide-panel-title">Cloud Firestore & Riwayat Belanja</h3>
-                <div class="guide-panel-subtitle">Standar Checklist SRS F-06 & Multi-Device Sync</div>
+                <h3 class="guide-panel-title">Riwayat Belanja, Cloud &amp; Tampilan</h3>
+                <div class="guide-panel-subtitle">Standar Checklist SRS F-06 &amp; Multi-Device Sync</div>
               </div>
             </div>
             <div class="guide-card">
               <div class="guide-point-item">
-                <div class="guide-point-bullet">☁️</div>
-                <div>
-                  <strong>Sinkronisasi Realtime Google & Email</strong>
-                  <p>Masuk dengan Google Sign-In atau Email untuk mengamankan data troli Anda ke Cloud Firestore secara
-                    instan.</p>
-                </div>
-              </div>
-              <div class="guide-point-item">
                 <div class="guide-point-bullet">🧾</div>
                 <div>
-                  <strong>Selesai Belanja (Checkout Transaksi)</strong>
-                  <p>Tekan tombol "Selesai Belanja & Simpan Riwayat" di kasir. Riwayat belanja akan tercatat dan harga
-                    barang otomatis memperbarui database acuan belanja bulan depan.</p>
+                  <strong>Selesai Belanja &amp; Info Overbudget di Riwayat</strong>
+                  <p>Tekan <strong>Selesai Belanja &amp; Simpan Riwayat</strong> di kasir; pilihan lokasi toko otomatis
+                    sesuai daftar lokasi di awal. Jika belanja selesai melebihi anggaran, kartu riwayat otomatis
+                    menampilkan status <strong>Overbudget</strong> beserta selisih dari anggaran awal.</p>
                 </div>
               </div>
               <div class="guide-point-item">
-                <div class="guide-point-bullet">📁</div>
+                <div class="guide-point-bullet">☁️</div>
                 <div>
-                  <strong>Cadangan Data Export & Import JSON</strong>
-                  <p>Anda dapat mengunduh salinan berkas JSON atau memulihkannya sewaktu-waktu di tab Anggaran.</p>
+                  <strong>Sinkronisasi Cloud &amp; Cadangan JSON</strong>
+                  <p>Masuk dengan Google atau Email (terverifikasi) untuk sinkronisasi realtime ke Cloud Firestore, atau
+                    gunakan Mode Tamu (offline) dengan fitur <strong>Export &amp; Import JSON</strong> di tab Anggaran.
+                  </p>
+                </div>
+              </div>
+              <div class="guide-point-item">
+                <div class="guide-point-bullet">🎨</div>
+                <div>
+                  <strong>Tema Warna, Mode Gelap/Terang &amp; PWA</strong>
+                  <p>Sesuaikan tampilan dengan 12 pilihan warna aksen dan Mode Gelap/Terang melalui ikon palet di
+                    header, serta pasang aplikasi ke layar utama HP (PWA) untuk akses cepat &amp; auto-update.</p>
                 </div>
               </div>
               <div class="guide-pro-tip">
                 <i data-lucide="check-circle-2"
                   style="color: var(--accent-primary); width: 18px; height: 18px; flex-shrink: 0;"></i>
-                <span><strong>Salin Troli:</strong> Pada riwayat bulan lalu, terdapat tombol "Salin Troli" untuk
-                  menduplikasi daftar belanjaan rutin tanpa mengetik ulang!</span>
+                <span><strong>Salin ke Troli:</strong> Pada tab Riwayat, gunakan tombol <strong>Salin ke Troli</strong>
+                  untuk menduplikasi daftar belanja rutin bulan lalu tanpa mengetik ulang!</span>
               </div>
             </div>
           </div>
@@ -1330,7 +1337,7 @@
   </div>
 
   <!-- Modal Konfirmasi Pop-up In-App (SRS F-06A & UX) -->
-  <div class="modal-overlay" id="modal-confirm-clear">
+  <div class="modal-overlay modal-overlay-centered" id="modal-confirm-clear">
     <div class="confirm-dialog-card">
       <div class="confirm-dialog-icon" id="confirm-modal-icon-wrap">
         <i data-lucide="trash-2" id="confirm-modal-icon" style="width: 24px; height: 24px;"></i>
@@ -1351,6 +1358,38 @@
     </div>
   </div>
 
+  <!-- Modal Peringatan Overbudget di Tengah Layar (SRS F-05) -->
+  <div class="modal-overlay modal-overlay-centered" id="modal-overbudget-alert" role="alertdialog" aria-modal="true"
+    aria-labelledby="overbudget-modal-title">
+    <div class="confirm-dialog-card overbudget-dialog-card">
+      <div class="confirm-dialog-icon overbudget-dialog-icon">
+        <i data-lucide="alert-octagon" style="width: 26px; height: 26px;"></i>
+      </div>
+      <h3 id="overbudget-modal-title" class="overbudget-dialog-title">Anggaran Terlampaui!</h3>
+      <p id="overbudget-modal-message" class="overbudget-dialog-message">
+        Total belanja Anda saat ini sudah melewati batas anggaran awal.
+      </p>
+      <div class="overbudget-dialog-summary">
+        <div class="overbudget-dialog-row">
+          <span>Anggaran Awal</span>
+          <strong id="overbudget-modal-cap">Rp 0</strong>
+        </div>
+        <div class="overbudget-dialog-row">
+          <span>Total Belanja</span>
+          <strong id="overbudget-modal-total">Rp 0</strong>
+        </div>
+        <div class="overbudget-dialog-row is-excess">
+          <span>Melebihi Limit</span>
+          <strong id="overbudget-modal-excess">+Rp 0</strong>
+        </div>
+      </div>
+      <div class="overbudget-dialog-actions">
+        <button type="button" class="btn-secondary" id="btn-overbudget-adjust">Atur Limit</button>
+        <button type="button" class="btn-primary overbudget-dialog-ok" id="btn-overbudget-ok">Mengerti</button>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICATION CONTAINER (Themed Notification) -->
   <div class="toast-notice" id="toast-notice">
     <div class="toast-icon-wrap" id="toast-icon-wrap">
@@ -1363,17 +1402,17 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
-  <script src="js/firebase-config.js?v=10.5"></script>
+  <script src="js/firebase-config.js?v=10.6"></script>
 
   <!-- Application Logic Scripts -->
   <script src="js/sound.js?v=10.1"></script>
   <script src="js/comparator.js?v=10.1"></script>
   <script src="js/grocery.js?v=10.1"></script>
   <script src="js/budget.js?v=10.1"></script>
-  <script src="js/history.js?v=10.1"></script>
+  <script src="js/history.js?v=10.2"></script>
   <script src="js/pwa.js?v=10.10"></script>
   <script src="js/auth.js?v=10.7"></script>
-  <script src="js/app.js?v=10.11"></script>
+  <script src="js/app.js?v=10.12"></script>
 </body>
 
 </html>

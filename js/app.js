@@ -9,6 +9,14 @@ const App = {
   selectedUnit: 'pcs',
   currentThemeColor: 'emerald',
   currentThemeMode: 'dark',
+  DEFAULT_STORES: [
+    'Lotte Mart Grocery - Puri Indah',
+    'Superindo Kaliurang',
+    'Hypermart Puri Indah',
+    'Indomaret Point',
+    'Alfamidi Super'
+  ],
+
   THEME_CONFIG: {
     emerald: { name: 'Emerald Fresh', color: '#10b981' },
     'pastel-mint': { name: 'Pastel Mint', color: '#34d399' },
@@ -105,7 +113,7 @@ const App = {
       'check': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
       'plus': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>',
       'plus-circle': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>',
-      'trash-2': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>',
+      'trash-2': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>',
       'tag': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><circle cx="7" cy="7" r=".5" fill="currentColor"/></svg>',
       'x': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
       'alert-circle': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>',
@@ -1005,12 +1013,26 @@ const App = {
 
   // Stepper Qty langsung dari Card Belanja
   stepCartQty(id, delta) {
+    const prevTotal = GroceryEngine.getCartTotals().totalExpenditure;
     const res = GroceryEngine.changeQty(id, delta);
     if (res && res.deleted) {
       this.showToast('Barang dikeluarkan dari troli');
     }
     SoundEngine.playTick();
     this.renderCart();
+
+    if (delta > 0 && res && !res.deleted && res.item) {
+      const nextTotal = GroceryEngine.getCartTotals().totalExpenditure;
+      const cap = BudgetSafetyCap.getCap();
+      if (nextTotal > cap && nextTotal > prevTotal) {
+        this.openOverbudgetModal({
+          itemName: res.item.name,
+          totalExpenditure: nextTotal,
+          cap,
+          actionType: 'qty'
+        });
+      }
+    }
   },
 
   // Hapus item dari Cart
@@ -1397,31 +1419,108 @@ const App = {
     };
 
     const editId = editIdInput ? editIdInput.value : '';
+    const previousTotal = GroceryEngine.getCartTotals().totalExpenditure;
 
     if (editId) {
       GroceryEngine.updateItem(editId, itemData);
-      this.showToast('Barang berhasil diperbarui');
     } else {
-      // Periksa apakah penambahan ini akan melampaui limit anggaran (F-05)
-      const currentTotals = GroceryEngine.getCartTotals();
-      const rawSub = safeQty * safeUnitPrice;
-      const disc = GroceryEngine.calculateTieredDiscount(rawSub, itemData.discountStr);
-      const projectedTotal = currentTotals.totalExpenditure + disc.finalPrice;
-      const cap = BudgetSafetyCap.getCap();
-
-      if (projectedTotal > cap) {
-        SoundEngine.playWarningBuzz();
-        const overBy = projectedTotal - cap;
-        this.showToast(`⚠️ Peringatan Anggaran: Total belanja melampaui batas limit sebesar ${this.formatRupiah(overBy)}!`, 'error');
-      }
-
       GroceryEngine.addItem(itemData);
       SoundEngine.playScanBeep();
-      this.showToast('Barang dimasukkan ke troli!');
     }
+
+    const updatedTotals = GroceryEngine.getCartTotals();
+    const cap = BudgetSafetyCap.getCap();
+    const isNowOverBudget = updatedTotals.totalExpenditure > cap;
+    const shouldShowOverbudgetPopup = isNowOverBudget && (!editId || updatedTotals.totalExpenditure > previousTotal);
 
     this.closeItemModal();
     this.renderCart();
+
+    if (shouldShowOverbudgetPopup) {
+      this.openOverbudgetModal({
+        itemName: itemData.name,
+        totalExpenditure: updatedTotals.totalExpenditure,
+        cap,
+        actionType: editId ? 'edit' : 'add'
+      });
+    } else {
+      this.showToast(editId ? 'Barang berhasil diperbarui' : 'Barang dimasukkan ke troli!');
+    }
+  },
+
+  // Modal Peringatan Overbudget di Tengah Layar (SRS F-05)
+  openOverbudgetModal({ itemName = '', totalExpenditure = 0, cap = 0, actionType = 'add' } = {}) {
+    const modal = document.getElementById('modal-overbudget-alert');
+    if (!modal) return;
+
+    const msgEl = document.getElementById('overbudget-modal-message');
+    const capEl = document.getElementById('overbudget-modal-cap');
+    const totalEl = document.getElementById('overbudget-modal-total');
+    const excessEl = document.getElementById('overbudget-modal-excess');
+
+    const overBy = Math.max(0, Math.round(totalExpenditure - cap));
+    if (msgEl) {
+      const cleanName = String(itemName || '').trim();
+      if (actionType === 'qty' && cleanName) {
+        msgEl.textContent = `Penambahan jumlah "${cleanName}" membuat total belanja melewati batas anggaran awal Anda.`;
+      } else if (actionType === 'edit' && cleanName) {
+        msgEl.textContent = `Perubahan pada "${cleanName}" membuat total belanja melewati batas anggaran awal Anda.`;
+      } else if (cleanName) {
+        msgEl.textContent = `Penambahan "${cleanName}" membuat total belanja melewati batas anggaran awal Anda.`;
+      } else {
+        msgEl.textContent = 'Total belanja Anda saat ini sudah melewati batas anggaran awal.';
+      }
+    }
+    if (capEl) capEl.textContent = this.formatRupiah(cap);
+    if (totalEl) totalEl.textContent = this.formatRupiah(totalExpenditure);
+    if (excessEl) excessEl.textContent = `+${this.formatRupiah(overBy)}`;
+
+    if (!modal.dataset.overbudgetBound) {
+      const btnOk = document.getElementById('btn-overbudget-ok');
+      const btnAdjust = document.getElementById('btn-overbudget-adjust');
+
+      if (btnOk) {
+        btnOk.addEventListener('click', () => {
+          this.closeOverbudgetModal();
+          if (window.SoundEngine) SoundEngine.playTick();
+        });
+      }
+
+      if (btnAdjust) {
+        btnAdjust.addEventListener('click', () => {
+          this.closeOverbudgetModal();
+          this.switchTab('view-anggaran');
+          const inputSetting = document.getElementById('input-budget-setting');
+          if (inputSetting) {
+            inputSetting.value = BudgetSafetyCap.getCap();
+            inputSetting.focus();
+          }
+          if (window.SoundEngine) SoundEngine.playTick();
+        });
+      }
+
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          this.closeOverbudgetModal();
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.classList.contains('active')) {
+          this.closeOverbudgetModal();
+        }
+      });
+
+      modal.dataset.overbudgetBound = '1';
+    }
+
+    modal.classList.add('active');
+    this.initLucideIcons();
+  },
+
+  closeOverbudgetModal() {
+    const modal = document.getElementById('modal-overbudget-alert');
+    if (modal) modal.classList.remove('active');
   },
 
   // =========================================================================
@@ -1479,6 +1578,66 @@ const App = {
   // =========================================================================
   // CHECKOUT & RIWAYAT (F-06)
   // =========================================================================
+  getAvailableStores() {
+    const storeSelect = document.getElementById('select-store-location');
+    const seen = new Set();
+    const list = [];
+
+    const addUnique = (name) => {
+      const trimmed = String(name || '').trim();
+      if (!trimmed || trimmed === '__ADD_NEW__') return;
+      const key = trimmed.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        list.push(trimmed);
+      }
+    };
+
+    if (storeSelect && storeSelect.options && storeSelect.options.length > 0) {
+      Array.from(storeSelect.options).forEach(opt => addUnique(opt.value));
+    } else {
+      this.DEFAULT_STORES.forEach(addUnique);
+      try {
+        const customStores = JSON.parse(localStorage.getItem('sg_custom_stores') || '[]');
+        if (Array.isArray(customStores)) customStores.forEach(addUnique);
+      } catch (e) { }
+    }
+
+    const activeStore = localStorage.getItem('sg_active_store');
+    if (activeStore) addUnique(activeStore);
+
+    return list;
+  },
+
+  updateCheckoutStoreChipHighlight(currentValue) {
+    const chipsContainer = document.getElementById('checkout-store-chips');
+    if (!chipsContainer) return;
+    const target = String(currentValue || '').trim().toLowerCase();
+    chipsContainer.querySelectorAll('.quick-chip').forEach(chip => {
+      const chipStore = String(chip.dataset.store || chip.textContent || '').trim().toLowerCase();
+      chip.classList.toggle('active', Boolean(target) && chipStore === target);
+    });
+  },
+
+  renderCheckoutStoreChips(selectedStore) {
+    const chipsContainer = document.getElementById('checkout-store-chips');
+    if (!chipsContainer) return;
+
+    const stores = this.getAvailableStores();
+    const activeLower = String(selectedStore || '').trim().toLowerCase();
+    chipsContainer.innerHTML = '';
+
+    stores.forEach(storeName => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'quick-chip' + (storeName.toLowerCase() === activeLower ? ' active' : '');
+      btn.dataset.store = storeName;
+      btn.textContent = storeName;
+      btn.addEventListener('click', () => this.setStoreChip(storeName));
+      chipsContainer.appendChild(btn);
+    });
+  },
+
   openCheckoutModal() {
     const modal = document.getElementById('modal-checkout');
     const totalDisplay = document.getElementById('checkout-total-display');
@@ -1487,12 +1646,21 @@ const App = {
     const storeSelect = document.getElementById('select-store-location');
     const totals = GroceryEngine.getCartTotals();
 
+    const selectedStore = (storeSelect && storeSelect.value && storeSelect.value !== '__ADD_NEW__')
+      ? storeSelect.value
+      : (localStorage.getItem('sg_active_store') || this.DEFAULT_STORES[0]);
+
     if (storeInput) {
-      const selectedStore = (storeSelect && storeSelect.value && storeSelect.value !== '__ADD_NEW__')
-        ? storeSelect.value
-        : (localStorage.getItem('sg_active_store') || 'Lotte Mart Grocery - Puri Indah');
       storeInput.value = selectedStore;
+      if (!storeInput.dataset.chipSyncBound) {
+        storeInput.addEventListener('input', () => {
+          this.updateCheckoutStoreChipHighlight(storeInput.value);
+        });
+        storeInput.dataset.chipSyncBound = '1';
+      }
     }
+
+    this.renderCheckoutStoreChips(selectedStore);
 
     if (totalDisplay) totalDisplay.textContent = this.formatRupiah(totals.totalExpenditure);
     if (savingsDisplay) {
@@ -1503,7 +1671,20 @@ const App = {
       }
     }
 
+    const overbudgetNote = document.getElementById('checkout-overbudget-note');
+    if (overbudgetNote) {
+      const cap = BudgetSafetyCap.getCap();
+      if (totals.totalExpenditure > cap) {
+        const excess = Math.round(totals.totalExpenditure - cap);
+        overbudgetNote.innerHTML = `<i data-lucide="alert-octagon" style="width: 14px; height: 14px; flex-shrink: 0;"></i><span>Melebihi anggaran awal (${this.formatRupiah(cap)}) sebesar +${this.formatRupiah(excess)}</span>`;
+        overbudgetNote.style.display = 'flex';
+      } else {
+        overbudgetNote.style.display = 'none';
+      }
+    }
+
     if (modal) modal.classList.add('active');
+    this.initLucideIcons();
   },
 
   closeCheckoutModal() {
@@ -1514,14 +1695,49 @@ const App = {
   setStoreChip(storeName) {
     const input = document.getElementById('checkout-store-name');
     if (input) input.value = storeName;
+    this.updateCheckoutStoreChipHighlight(storeName);
     SoundEngine.playTick();
   },
 
+  syncActiveStoreSelection(storeName) {
+    const trimmed = String(storeName || '').trim();
+    if (!trimmed || trimmed === '__ADD_NEW__') return;
+    const storeSelect = document.getElementById('select-store-location');
+    const isCustom = !this.DEFAULT_STORES.some(d => d.toLowerCase() === trimmed.toLowerCase());
+    let canonical = trimmed;
+
+    if (storeSelect) {
+      canonical = this.ensureStoreOption(storeSelect, trimmed) || trimmed;
+      storeSelect.value = canonical;
+      const btnDeleteCustom = document.getElementById('btn-delete-custom-store');
+      if (btnDeleteCustom) {
+        btnDeleteCustom.style.display = isCustom ? 'inline-flex' : 'none';
+      }
+    }
+
+    if (isCustom) {
+      let list = [];
+      try {
+        list = JSON.parse(localStorage.getItem('sg_custom_stores') || '[]');
+        if (!Array.isArray(list)) list = [];
+      } catch (e) {
+        list = [];
+      }
+      if (!list.some(item => String(item).toLowerCase() === canonical.toLowerCase())) {
+        list.push(canonical);
+        localStorage.setItem('sg_custom_stores', JSON.stringify(list));
+      }
+    }
+
+    localStorage.setItem('sg_active_store', canonical);
+  },
+
   processCheckout() {
-    const activeStore = localStorage.getItem('sg_active_store') || 'Lotte Mart Grocery - Puri Indah';
+    const activeStore = localStorage.getItem('sg_active_store') || this.DEFAULT_STORES[0];
     const storeInput = document.getElementById('checkout-store-name');
     const storeName = storeInput && storeInput.value.trim() ? storeInput.value.trim() : activeStore;
 
+    this.syncActiveStoreSelection(storeName);
     const session = ShoppingHistory.finishCurrentShopping(storeName);
     this.closeCheckoutModal();
 
@@ -1570,7 +1786,29 @@ const App = {
     container.innerHTML = '';
     historyList.forEach((session) => {
       const card = document.createElement('div');
-      card.className = 'history-card';
+      const hasBudgetCap = typeof session.budgetCap === 'number' && isFinite(session.budgetCap) && session.budgetCap > 0;
+      const isOverBudget = Boolean(session.isOverBudget);
+      const overAmount = Math.max(0, Math.round(session.overBudgetAmount || (hasBudgetCap ? Math.max(0, session.totalSpent - session.budgetCap) : 0)));
+
+      card.className = 'history-card' + (isOverBudget ? ' is-overbudget' : '');
+
+      const budgetStatusHtml = isOverBudget
+        ? `<div class="value" style="color: var(--color-danger-light);">Overbudget</div>`
+        : (hasBudgetCap
+          ? `<div class="value" style="color: var(--color-safe-light);">Sesuai Anggaran</div><div class="history-meta-sub">Limit ${this.formatRupiah(session.budgetCap)}</div>`
+          : `<div class="value" style="color: var(--color-safe-light);">Tercatat</div>`);
+
+      const overbudgetBannerHtml = isOverBudget
+        ? `
+          <div class="history-overbudget-info">
+            <div class="history-overbudget-head">
+              <i data-lucide="alert-octagon" style="width: 15px; height: 15px; flex-shrink: 0;"></i>
+              <span>Melebihi Anggaran Awal${overAmount > 0 ? ` (+${this.formatRupiah(overAmount)})` : ''}</span>
+            </div>
+            ${hasBudgetCap ? `<div class="history-overbudget-sub">Anggaran awal: <strong>${this.formatRupiah(session.budgetCap)}</strong> &bull; Total belanja: <strong>${this.formatRupiah(session.totalSpent)}</strong></div>` : ''}
+          </div>
+        `
+        : '';
 
       // Items list accordion HTML
       let itemsHtml = '';
@@ -1612,9 +1850,10 @@ const App = {
           </div>
           <div class="history-meta-item">
             <div class="label">Status Anggaran</div>
-            <div class="value" style="color: var(--color-safe-light);">Tercatat</div>
+            ${budgetStatusHtml}
           </div>
         </div>
+        ${overbudgetBannerHtml}
 
         <!-- Accordion Toggle Barang Belanja -->
         <div class="history-items-accordion">
@@ -1860,6 +2099,44 @@ const App = {
     return trimmed;
   },
 
+  // Sinkronkan ulang <select> lokasi toko dari localStorage (misal setelah Cloud Sync)
+  syncStoreSelectFromStorage() {
+    const storeSelect = document.getElementById('select-store-location');
+    if (!storeSelect) return;
+
+    const defaultStore = this.DEFAULT_STORES[0];
+    const savedStore = localStorage.getItem('sg_active_store') || defaultStore;
+    let customStores = [];
+    try {
+      customStores = JSON.parse(localStorage.getItem('sg_custom_stores') || '[]');
+      if (!Array.isArray(customStores)) customStores = [];
+    } catch (e) {
+      customStores = [];
+    }
+
+    // Hapus opsi kustom lama yang sudah tidak ada di storage
+    const validLower = new Set([
+      ...this.DEFAULT_STORES.map(s => s.toLowerCase()),
+      ...customStores.map(s => String(s).trim().toLowerCase()),
+      String(savedStore).trim().toLowerCase()
+    ]);
+    Array.from(storeSelect.options).forEach(opt => {
+      if (opt.value !== '__ADD_NEW__' && !validLower.has(opt.value.toLowerCase())) {
+        opt.remove();
+      }
+    });
+
+    customStores.forEach(s => this.ensureStoreOption(storeSelect, s));
+    const activeVal = this.ensureStoreOption(storeSelect, savedStore) || defaultStore;
+    storeSelect.value = activeVal;
+
+    const btnDeleteCustom = document.getElementById('btn-delete-custom-store');
+    if (btnDeleteCustom) {
+      const isCustom = !this.DEFAULT_STORES.some(d => d.toLowerCase() === activeVal.toLowerCase());
+      btnDeleteCustom.style.display = isCustom ? 'inline-flex' : 'none';
+    }
+  },
+
   // Sesi Toko & Tanggal Aktif (SRS F-01 & F-06A)
   initSessionStoreAndDate() {
     const storeSelect = document.getElementById('select-store-location');
@@ -1871,13 +2148,7 @@ const App = {
     const btnCancelCustom = document.getElementById('btn-cancel-custom-store');
     const dateInput = document.getElementById('input-session-date');
 
-    const DEFAULT_STORES = [
-      'Lotte Mart Grocery - Puri Indah',
-      'Superindo Kaliurang',
-      'Hypermart Puri Indah',
-      'Indomaret Point',
-      'Alfamidi Super'
-    ];
+    const DEFAULT_STORES = this.DEFAULT_STORES;
     const defaultStore = DEFAULT_STORES[0];
     const savedStore = localStorage.getItem('sg_active_store') || defaultStore;
 
