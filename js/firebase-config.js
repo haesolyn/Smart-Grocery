@@ -667,77 +667,145 @@ const FirebaseSync = {
       }
 
       console.log('[FirebaseSync] Menerima data terbaru dari Cloud Firestore:', data);
-
-      let hasChanged = false;
-
-      // 1. Update Keranjang Belanja
-      if (Array.isArray(data.cartItems)) {
-        const currentCart = localStorage.getItem('sg_cart_items');
-        const newCartStr = JSON.stringify(data.cartItems);
-        if (currentCart !== newCartStr) {
-          localStorage.setItem('sg_cart_items', newCartStr);
-          hasChanged = true;
-        }
-      }
-
-      // 2. Update Budget Cap
-      if (data.budgetCap !== undefined && data.budgetCap !== null) {
-        const currentCap = localStorage.getItem('sg_budget_cap');
-        if (String(currentCap) !== String(data.budgetCap)) {
-          localStorage.setItem('sg_budget_cap', data.budgetCap);
-          hasChanged = true;
-        }
-      }
-
-      // 3. Update Riwayat Belanja
-      if (Array.isArray(data.shoppingHistory)) {
-        const currentHist = localStorage.getItem('sg_shopping_history');
-        const newHistStr = JSON.stringify(data.shoppingHistory);
-        if (currentHist !== newHistStr) {
-          localStorage.setItem('sg_shopping_history', newHistStr);
-          hasChanged = true;
-        }
-      }
-
-      // 4. Update Lokasi Toko Kustom & Lokasi Aktif
-      if (Array.isArray(data.customStores)) {
-        const currentCustom = localStorage.getItem('sg_custom_stores');
-        const newCustomStr = JSON.stringify(data.customStores);
-        if (currentCustom !== newCustomStr) {
-          localStorage.setItem('sg_custom_stores', newCustomStr);
-          hasChanged = true;
-        }
-      }
-      if (typeof data.activeStore === 'string' && data.activeStore.trim()) {
-        const currentStore = localStorage.getItem('sg_active_store');
-        if (currentStore !== data.activeStore.trim()) {
-          localStorage.setItem('sg_active_store', data.activeStore.trim());
-          hasChanged = true;
-        }
-      }
-
-      this.lastSyncedAt = new Date();
-      this.updateStatusBadge('online', this.currentUser ? 'Data Akun Google Terkini' : 'Data cloud terbaru diterapkan');
-
-      // Render ulang tampilan jika ada perubahan data dari cloud
-      if (hasChanged && window.App) {
-        console.log('[FirebaseSync] Memperbarui UI dari data akun cloud...');
-        if (typeof App.syncStoreSelectFromStorage === 'function') App.syncStoreSelectFromStorage();
-        if (typeof App.renderCart === 'function') App.renderCart();
-        if (typeof App.renderSafetyCap === 'function') App.renderSafetyCap();
-        if (typeof App.renderHistory === 'function') App.renderHistory();
-        if (typeof App.updateStats === 'function') App.updateStats();
-
-        if (typeof App.showToast === 'function') {
-          const userText = this.currentUser ? `Akun Google (${this.currentUser.displayName || 'User'})` : 'Cloud';
-          App.showToast(`☁️ Troli disinkronkan dari ${userText}`, 'success');
-        }
-      }
+      this.applyRemoteData(data);
     }, (error) => {
       console.error('[FirebaseSync] Firestore Snapshot Error:', error);
       this.isConnected = false;
       this.updateStatusBadge('error', 'Koneksi Firestore: ' + (error.message || 'Error'));
     });
+  },
+
+  // Terapkan snapshot data dari Cloud Firestore ke localStorage & seluruh UI secara realtime
+  applyRemoteData(data) {
+    if (!data || typeof data !== 'object') return false;
+
+    let hasChanged = false;
+    const changedFields = {
+      cart: false,
+      budget: false,
+      history: false,
+      stores: false,
+      date: false,
+      catalog: false,
+      theme: false
+    };
+
+    // 1. Update Keranjang Belanja
+    if (Array.isArray(data.cartItems)) {
+      const currentCart = localStorage.getItem('sg_cart_items');
+      const newCartStr = JSON.stringify(data.cartItems);
+      if (currentCart !== newCartStr) {
+        localStorage.setItem('sg_cart_items', newCartStr);
+        hasChanged = true;
+        changedFields.cart = true;
+      }
+    }
+
+    // 2. Update Budget Cap
+    if (data.budgetCap !== undefined && data.budgetCap !== null) {
+      const currentCap = localStorage.getItem('sg_budget_cap');
+      if (String(currentCap) !== String(data.budgetCap)) {
+        localStorage.setItem('sg_budget_cap', String(data.budgetCap));
+        hasChanged = true;
+        changedFields.budget = true;
+      }
+    }
+
+    // 3. Update Riwayat Belanja
+    if (Array.isArray(data.shoppingHistory)) {
+      const currentHist = localStorage.getItem('sg_shopping_history');
+      const newHistStr = JSON.stringify(data.shoppingHistory);
+      if (currentHist !== newHistStr) {
+        localStorage.setItem('sg_shopping_history', newHistStr);
+        hasChanged = true;
+        changedFields.history = true;
+      }
+    }
+
+    // 4. Update Lokasi Toko Kustom & Lokasi Aktif
+    if (Array.isArray(data.customStores)) {
+      const currentCustom = localStorage.getItem('sg_custom_stores');
+      const newCustomStr = JSON.stringify(data.customStores);
+      if (currentCustom !== newCustomStr) {
+        localStorage.setItem('sg_custom_stores', newCustomStr);
+        hasChanged = true;
+        changedFields.stores = true;
+      }
+    }
+    if (typeof data.activeStore === 'string' && data.activeStore.trim()) {
+      const currentStore = localStorage.getItem('sg_active_store');
+      const nextStore = data.activeStore.trim();
+      if (currentStore !== nextStore) {
+        localStorage.setItem('sg_active_store', nextStore);
+        hasChanged = true;
+        changedFields.stores = true;
+      }
+    }
+
+    // 5. Update Tanggal Transaksi Aktif
+    if (typeof data.activeDate === 'string' && data.activeDate.trim()) {
+      const currentDate = localStorage.getItem('sg_active_date');
+      const nextDate = data.activeDate.trim();
+      if (currentDate !== nextDate) {
+        localStorage.setItem('sg_active_date', nextDate);
+        hasChanged = true;
+        changedFields.date = true;
+      }
+    }
+
+    // 6. Update Database Harga Acuan / Katalog (F-04)
+    if (Array.isArray(data.benchmarkPrices)) {
+      const currentBench = localStorage.getItem('sg_benchmark_prices');
+      const newBenchStr = JSON.stringify(data.benchmarkPrices);
+      if (currentBench !== newBenchStr) {
+        localStorage.setItem('sg_benchmark_prices', newBenchStr);
+        hasChanged = true;
+        changedFields.catalog = true;
+      }
+    }
+
+    // 7. Update Tema Warna & Mode Gelap/Terang
+    if (typeof data.themeColor === 'string' && data.themeColor.trim()) {
+      const currentColor = localStorage.getItem('sg_theme_color');
+      if (currentColor !== data.themeColor.trim()) {
+        localStorage.setItem('sg_theme_color', data.themeColor.trim());
+        hasChanged = true;
+        changedFields.theme = true;
+      }
+    }
+    if (data.themeMode === 'dark' || data.themeMode === 'light') {
+      const currentMode = localStorage.getItem('sg_theme_mode');
+      if (currentMode !== data.themeMode) {
+        localStorage.setItem('sg_theme_mode', data.themeMode);
+        hasChanged = true;
+        changedFields.theme = true;
+      }
+    }
+
+    this.lastSyncedAt = new Date();
+    this.updateStatusBadge('online', this.currentUser ? 'Data Akun Google Terkini' : 'Data cloud terbaru diterapkan');
+
+    // Render ulang seluruh tampilan & modal terbuka secara realtime tanpa refresh manual
+    if (hasChanged && window.App) {
+      console.log('[FirebaseSync] Memperbarui UI realtime dari data cloud...', changedFields);
+      if (typeof App.syncAllFromStorage === 'function') {
+        App.syncAllFromStorage({ source: 'cloud', changedFields });
+      } else {
+        if (typeof App.syncStoreSelectFromStorage === 'function') App.syncStoreSelectFromStorage();
+        if (typeof App.renderCart === 'function') App.renderCart();
+        if (typeof App.renderSafetyCap === 'function') App.renderSafetyCap();
+        if (typeof App.renderHistory === 'function') App.renderHistory();
+        if (typeof App.renderCatalog === 'function') App.renderCatalog();
+        if (typeof App.updateStats === 'function') App.updateStats();
+      }
+
+      if (typeof App.showToast === 'function') {
+        const userText = this.currentUser ? `Akun (${this.currentUser.displayName || 'User'})` : 'Cloud';
+        App.showToast(`☁️ Data disinkronkan realtime dari ${userText}`, 'success');
+      }
+    }
+
+    return hasChanged;
   },
 
   // Push Data Lokal ke Dokumen Firestore (Debounced 350ms) - SRS F-06B
@@ -788,6 +856,17 @@ const FirebaseSync = {
           customStores = [];
         }
 
+        let benchmarkPrices = null;
+        try {
+          const rawBench = localStorage.getItem('sg_benchmark_prices');
+          if (rawBench) {
+            const parsedBench = JSON.parse(rawBench);
+            if (Array.isArray(parsedBench)) benchmarkPrices = parsedBench;
+          }
+        } catch (e) {
+          benchmarkPrices = null;
+        }
+
         const payload = {
           cartItems: cartItems,
           budgetCap: budgetCap,
@@ -795,6 +874,8 @@ const FirebaseSync = {
           customStores: customStores,
           activeStore: localStorage.getItem('sg_active_store') || 'Lotte Mart Grocery - Puri Indah',
           activeDate: localStorage.getItem('sg_active_date') || '',
+          themeColor: localStorage.getItem('sg_theme_color') || 'emerald',
+          themeMode: localStorage.getItem('sg_theme_mode') || 'dark',
           updatedBy: this.clientId,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
           deviceInfo: navigator.userAgent.substring(0, 80),
@@ -803,6 +884,9 @@ const FirebaseSync = {
           userName: this.currentUser ? (this.currentUser.displayName || 'User') : 'Guest',
           userPhoto: this.currentUser ? this.currentUser.photoURL : null
         };
+        if (benchmarkPrices !== null) {
+          payload.benchmarkPrices = benchmarkPrices;
+        }
 
         await docRef.set(payload, { merge: true });
 
@@ -822,25 +906,37 @@ const FirebaseSync = {
     if (immediate) {
       executePush();
     } else {
-      this.syncDebounceTimer = setTimeout(executePush, 350);
+      this.syncDebounceTimer = setTimeout(executePush, 120);
     }
   },
 
-  // Trigger sync saat keranjang belanja berubah (Hanya jika user login)
+  // Trigger sync saat keranjang belanja berubah (Akun Login maupun Sesi Bersama)
   syncCart(items) {
-    if (!this.currentUser) return;
+    if (!this.getTargetDocRef()) return;
     this.pushToCloud(false);
   },
 
-  // Trigger sync saat batas budget berubah (Hanya jika user login)
+  // Trigger sync saat batas budget berubah (Akun Login maupun Sesi Bersama)
   syncBudget(cap) {
-    if (!this.currentUser) return;
+    if (!this.getTargetDocRef()) return;
+    this.pushToCloud(true);
+  },
+
+  // Trigger sync saat riwayat transaksi bertambah/berubah (Akun Login maupun Sesi Bersama)
+  syncHistory(history) {
+    if (!this.getTargetDocRef()) return;
+    this.pushToCloud(true);
+  },
+
+  // Trigger sync saat database acuan harga/katalog berubah
+  syncCatalog(benchmarks) {
+    if (!this.getTargetDocRef()) return;
     this.pushToCloud(false);
   },
 
-  // Trigger sync saat riwayat transaksi bertambah (Hanya jika user login)
-  syncHistory(history) {
-    if (!this.currentUser) return;
+  // Trigger sync saat preferensi tampilan (tema/mode) berubah
+  syncPreferences() {
+    if (!this.getTargetDocRef()) return;
     this.pushToCloud(true);
   },
 

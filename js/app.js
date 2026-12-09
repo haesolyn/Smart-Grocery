@@ -77,6 +77,9 @@ const App = {
 
     // Setup sound toggle button state
     this.updateSoundButtonUI();
+
+    // Realtime cross-tab sync untuk beberapa tab/jendela di perangkat yang sama
+    this.initCrossTabSync();
   },
 
   // Helper untuk format Rupiah
@@ -338,6 +341,9 @@ const App = {
     this.currentThemeColor = color;
     this.applyTheme(showToast);
     if (window.SoundEngine) SoundEngine.playTick();
+    if (window.FirebaseSync && typeof FirebaseSync.syncPreferences === 'function') {
+      FirebaseSync.syncPreferences();
+    }
   },
 
   setThemeMode(mode, showToast = true) {
@@ -345,6 +351,9 @@ const App = {
       this.currentThemeMode = mode;
       this.applyTheme(showToast);
       SoundEngine.playTick();
+      if (window.FirebaseSync && typeof FirebaseSync.syncPreferences === 'function') {
+        FirebaseSync.syncPreferences();
+      }
     }
   },
 
@@ -1688,7 +1697,7 @@ const App = {
     const safeName = canonical.replace(/[<>&"']/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[c]));
     this.showToast(`Lokasi disimpan ke daftar: <strong>${safeName}</strong>`);
     if (window.FirebaseSync && typeof FirebaseSync.pushToCloud === 'function') {
-      FirebaseSync.pushToCloud();
+      FirebaseSync.pushToCloud(true);
     }
   },
 
@@ -1743,7 +1752,7 @@ const App = {
     const safeName = target.replace(/[<>&"']/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[c]));
     this.showToast(`Lokasi dihapus dari daftar: <strong>${safeName}</strong>`);
     if (window.FirebaseSync && typeof FirebaseSync.pushToCloud === 'function') {
-      FirebaseSync.pushToCloud();
+      FirebaseSync.pushToCloud(true);
     }
   },
 
@@ -1820,7 +1829,7 @@ const App = {
     this.updateCheckoutStoreChipHighlight(canonical);
     SoundEngine.playTick();
     if (window.FirebaseSync && typeof FirebaseSync.pushToCloud === 'function') {
-      FirebaseSync.pushToCloud();
+      FirebaseSync.pushToCloud(true);
     }
   },
 
@@ -2261,6 +2270,135 @@ const App = {
       const isCustom = !this.DEFAULT_STORES.some(d => d.toLowerCase() === activeVal.toLowerCase());
       btnDeleteCustom.style.display = isCustom ? 'inline-flex' : 'none';
     }
+  },
+
+  syncSessionDateFromStorage() {
+    const dateInput = document.getElementById('input-session-date');
+    if (!dateInput) return;
+    const savedDate = localStorage.getItem('sg_active_date');
+    if (savedDate && dateInput.value !== savedDate) {
+      dateInput.value = savedDate;
+    }
+  },
+
+  syncThemeFromStorage() {
+    let changed = false;
+    try {
+      const savedColor = localStorage.getItem('sg_theme_color');
+      const savedMode = localStorage.getItem('sg_theme_mode');
+      if (savedColor && this.THEME_CONFIG[savedColor] && savedColor !== this.currentThemeColor) {
+        this.currentThemeColor = savedColor;
+        changed = true;
+      }
+      if ((savedMode === 'light' || savedMode === 'dark') && savedMode !== this.currentThemeMode) {
+        this.currentThemeMode = savedMode;
+        changed = true;
+      }
+    } catch (e) { }
+    if (changed) {
+      this.applyTheme(false);
+    }
+  },
+
+  refreshOpenModalsOnSync(changedFields = {}) {
+    const totals = GroceryEngine.getCartTotals();
+    const cap = BudgetSafetyCap.getCap();
+
+    // Sinkronkan input limit anggaran di tab Anggaran bila tidak sedang diketik
+    const capInput = document.getElementById('input-budget-cap');
+    if (capInput && document.activeElement !== capInput) {
+      capInput.value = cap;
+    }
+
+    // 1. Jika Modal Checkout sedang terbuka, perbarui live tanpa perlu tutup/refresh
+    const checkoutModal = document.getElementById('modal-checkout');
+    if (checkoutModal && checkoutModal.classList.contains('active')) {
+      if (totals.items.length === 0) {
+        this.closeCheckoutModal();
+        this.showToast('Belanja telah diselesaikan dari perangkat lain', 'info');
+      } else {
+        const totalDisplay = document.getElementById('checkout-total-display');
+        const savingsDisplay = document.getElementById('checkout-savings-display');
+        const overbudgetNote = document.getElementById('checkout-overbudget-note');
+        const storeInput = document.getElementById('checkout-store-name');
+        const activeStore = localStorage.getItem('sg_active_store') || this.DEFAULT_STORES[0];
+
+        if (totalDisplay) totalDisplay.textContent = this.formatRupiah(totals.totalExpenditure);
+        if (savingsDisplay) {
+          savingsDisplay.textContent = totals.totalSavings > 0
+            ? `Kamu menghemat ${this.formatRupiah(totals.totalSavings)} berkat diskon!`
+            : 'Semua barang tanpa promo diskon.';
+        }
+        if (overbudgetNote) {
+          if (totals.totalExpenditure > cap) {
+            const excess = Math.round(totals.totalExpenditure - cap);
+            overbudgetNote.innerHTML = `<i data-lucide="alert-octagon" style="width: 14px; height: 14px; flex-shrink: 0;"></i><span>Melebihi anggaran awal (${this.formatRupiah(cap)}) sebesar +${this.formatRupiah(excess)}</span>`;
+            overbudgetNote.style.display = 'flex';
+          } else {
+            overbudgetNote.style.display = 'none';
+          }
+        }
+        if (storeInput && document.activeElement !== storeInput) {
+          storeInput.value = activeStore;
+        }
+        this.renderCheckoutStoreChips(storeInput && storeInput.value.trim() ? storeInput.value.trim() : activeStore);
+      }
+    }
+
+    // 2. Jika Popup Overbudget sedang terbuka, perbarui angka atau tutup bila sudah aman
+    const overbudgetModal = document.getElementById('modal-overbudget-warning');
+    if (overbudgetModal && overbudgetModal.classList.contains('active')) {
+      if (totals.totalExpenditure <= cap) {
+        overbudgetModal.classList.remove('active');
+      } else {
+        const excess = Math.round(totals.totalExpenditure - cap);
+        const totalEl = document.getElementById('overbudget-modal-total');
+        const capEl = document.getElementById('overbudget-modal-cap');
+        const excessEl = document.getElementById('overbudget-modal-excess');
+        if (totalEl) totalEl.textContent = this.formatRupiah(totals.totalExpenditure);
+        if (capEl) capEl.textContent = this.formatRupiah(cap);
+        if (excessEl) excessEl.textContent = `+${this.formatRupiah(excess)}`;
+      }
+    }
+  },
+
+  // Render ulang seluruh layar & modal terbuka dari localStorage (dipanggil oleh Cloud Snapshot & Cross-Tab Storage)
+  syncAllFromStorage(opts = {}) {
+    const changedFields = opts.changedFields || {};
+    this.syncStoreSelectFromStorage();
+    this.syncSessionDateFromStorage();
+    this.syncThemeFromStorage();
+    this.renderCart();
+    this.renderSafetyCap();
+    this.renderHistory();
+    this.renderCatalog();
+    this.updateStats();
+    this.refreshOpenModalsOnSync(changedFields);
+    this.initLucideIcons();
+  },
+
+  // Sinkronisasi instan antar tab/jendela pada browser yang sama (termasuk Mode Tamu / Offline)
+  initCrossTabSync() {
+    if (this._crossTabSyncBound) return;
+    this._crossTabSyncBound = true;
+
+    const WATCHED_KEYS = {
+      sg_cart_items: 'cart',
+      sg_budget_cap: 'budget',
+      sg_shopping_history: 'history',
+      sg_custom_stores: 'stores',
+      sg_active_store: 'stores',
+      sg_active_date: 'date',
+      sg_benchmark_prices: 'catalog',
+      sg_theme_color: 'theme',
+      sg_theme_mode: 'theme'
+    };
+
+    window.addEventListener('storage', (e) => {
+      if (!e.key || !WATCHED_KEYS[e.key]) return;
+      const field = WATCHED_KEYS[e.key];
+      this.syncAllFromStorage({ source: 'storage', changedFields: { [field]: true } });
+    });
   },
 
   // Sesi Toko & Tanggal Aktif (SRS F-01 & F-06A)

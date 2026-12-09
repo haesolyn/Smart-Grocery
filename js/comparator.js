@@ -101,6 +101,9 @@ const PriceComparator = {
   saveDatabase(db) {
     const clean = this.deduplicateDatabase(db);
     localStorage.setItem(this.STORAGE_KEY, JSON.stringify(clean));
+    if (window.FirebaseSync && typeof FirebaseSync.syncCatalog === 'function') {
+      FirebaseSync.syncCatalog(clean);
+    }
   },
 
   normalize(str) {

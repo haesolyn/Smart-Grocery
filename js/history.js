@@ -192,6 +192,9 @@ const ShoppingHistory = {
       if (typeof data.activeStore === 'string' && data.activeStore.trim()) {
         localStorage.setItem('sg_active_store', data.activeStore.trim());
       }
+      if (window.FirebaseSync && typeof FirebaseSync.pushToCloud === 'function') {
+        FirebaseSync.pushToCloud(true);
+      }
       return true;
     } catch (e) {
       console.error('Import failed:', e);
